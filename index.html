@@ -226,7 +226,7 @@ body.ancho main{max-width:980px}
     </button>
     <button class="tarjeta-juego" id="ir-banderas">
       <span class="ico">🌍</span>
-      <span><strong>Adivina la bandera</strong><span>10 banderas, 4 opciones. El primero que acierta se lleva el punto.</span></span>
+      <span><strong>Adivina la bandera</strong><span>20 banderas, 4 opciones. El primero que acierta se lleva el punto.</span></span>
     </button>
     <button class="tarjeta-juego" id="ir-worms">
       <span class="ico">☃️</span>
@@ -238,7 +238,7 @@ body.ancho main{max-width:980px}
     </button>
     <button class="tarjeta-juego" id="ir-wordle">
       <span class="ico">🔤</span>
-      <span><strong>Duelo de palabras</strong><span>La misma palabra secreta para los dos. Gana quien la saque en menos intentos.</span></span>
+      <span><strong>Duelo de palabras</strong><span>Palabras de 3 a 6 letras, la misma para los dos. Gana quien la saque en menos intentos.</span></span>
     </button>
     <button class="tarjeta-juego" id="ir-stop">
       <span class="ico">✋</span>
@@ -285,7 +285,7 @@ body.ancho main{max-width:980px}
     <div class="regla" id="b-vic"></div>
 
     <div id="b-inicio" class="zona" hidden>
-      <p class="sub">Salen 10 banderas. Los dos ven la misma a la vez y el primero que acierta se lleva el punto. Si fallas, esa bandera ya no la puedes contestar.</p>
+      <p class="sub">Salen 20 banderas. Los dos ven la misma a la vez y el primero que acierta se lleva el punto. Si fallas, esa bandera ya no la puedes contestar.</p>
       <button class="boton" id="b-nueva">Empezar partida</button>
     </div>
     <div id="b-espera" class="zona" hidden>
@@ -389,6 +389,7 @@ body.ancho main{max-width:980px}
         <p class="regla">También puedes apuntar arrastrando el dedo por el mapa.</p>
       </div>
       <button class="boton" id="w-revancha" hidden>Revancha</button>
+      <button class="boton sec" id="w-reiniciar">🔄 Reiniciar partida</button>
     </div>
     <div class="error" id="w-error"></div>
   </section>
@@ -435,7 +436,13 @@ body.ancho main{max-width:980px}
     <div class="regla" id="d-vic"></div>
     <div class="estado" id="d-estado" role="status" aria-live="polite"></div>
     <div id="d-inicio" class="zona" hidden>
-      <p class="sub">Una palabra secreta de 5 letras, la misma para los dos, y 6 intentos. Verde: letra en su sitio. Amarillo: está, pero en otro sitio. Gana quien la saque en menos intentos.</p>
+      <p class="sub">Una palabra secreta, la misma para los dos, y 6 intentos. Verde: letra en su sitio. Amarillo: está, pero en otro sitio. Gana quien la saque en menos intentos.</p>
+      <div class="regla">¿De cuántas letras?</div>
+      <div class="chips" id="d-largos">
+        <button class="chip" data-largo="3">3</button><button class="chip" data-largo="4">4</button>
+        <button class="chip" data-largo="5">5</button><button class="chip" data-largo="6">6</button>
+        <button class="chip" data-largo="azar">Al azar</button>
+      </div>
       <button class="boton" id="d-empezar">Empezar duelo</button>
     </div>
     <div id="d-espera" class="zona" hidden>
@@ -449,7 +456,14 @@ body.ancho main{max-width:980px}
       </div>
       <div class="regla" id="d-aviso" aria-live="polite"></div>
       <div class="teclado" id="d-teclado"></div>
-      <button class="boton" id="d-revancha" hidden>Otra palabra</button>
+      <div class="zona" id="d-otra" hidden>
+        <div class="chips" id="d-largos2">
+          <button class="chip" data-largo="3">3</button><button class="chip" data-largo="4">4</button>
+          <button class="chip" data-largo="5">5</button><button class="chip" data-largo="6">6</button>
+          <button class="chip" data-largo="azar">Al azar</button>
+        </div>
+        <button class="boton" id="d-revancha">Otra palabra</button>
+      </div>
     </div>
     <div class="error" id="d-error"></div>
   </section>
@@ -709,7 +723,7 @@ document.addEventListener("visibilitychange", () => {
 const PAISES = Object.fromEntries("af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudita|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|mm:Birmania|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|ci:Costa de Marfil|cr:Costa Rica|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Malí|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|gb:Reino Unido|cf:República Centroafricana|cz:República Checa|cg:República del Congo|cd:República Democrática del Congo|do:República Dominicana|rw:Ruanda|ro:Rumania|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor Oriental|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue"
   .split("|").map(x => x.split(":")));
 const CODIGOS = Object.keys(PAISES);
-const RONDAS = 10;
+const RONDAS = 20;
 const urlBandera = c => `https://flagcdn.com/w320/${c}.png`;
 const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -1573,6 +1587,18 @@ async function nuevaBatalla(){
 }
 document.getElementById("w-empezar").addEventListener("click", nuevaBatalla);
 document.getElementById("w-revancha").addEventListener("click", nuevaBatalla);
+/* Reiniciar en cualquier momento: dos toques para no hacerlo sin querer */
+const wReiniciar = document.getElementById("w-reiniciar");
+let wConfirmar = false;
+wReiniciar.addEventListener("click", () => {
+  if (!wConfirmar) {
+    wConfirmar = true; wReiniciar.textContent = "¿Seguro? Toca otra vez para empezar de nuevo";
+    setTimeout(() => { wConfirmar = false; wReiniciar.textContent = "🔄 Reiniciar partida"; }, 3000);
+    return;
+  }
+  wConfirmar = false; wReiniciar.textContent = "🔄 Reiniciar partida";
+  wAnim = null; nuevaBatalla();
+});
 
 function abrirWorms(){
   ir("p-worms");
@@ -1749,8 +1775,15 @@ document.getElementById("volver-f").addEventListener("click", () => { cerrarFlot
    Se ve en directo cómo va el otro (solo los colores, no las letras).
    Gana quien la adivine en menos intentos; si empatan, el que la sacó antes.
    ========================================================= */
-const PALABRAS = ("ACERO AGUJA ALDEA ALTAR AMIGO ANCHO ANGEL ANIMO ARBOL ARENA ARROZ ASTRO ATLAS AVION AYUDA BAILE BALON BANCO BARCO BARRO BESOS BICHO BLUSA BOCAS BODAS BOLSA BOTAS BRAZO BRISA BROMA BURRO CABRA CAJAS CALLE CALOR CAMPO CANAL CANTO CARNE CARTA CASAS CAUSA CEBRA CENAR CERDO CHICO CIELO CINTA CIRCO CLAVE CLIMA COCHE COFRE COLOR COMER CONDE COPAS CORAL CORTE COSTA CREMA CUERO CULPA CURVA DANZA DATOS DEDOS DIETA DISCO DOLOR DUCHA DULCE DUQUE ENERO ETAPA FALDA FAROL FAVOR FECHA FERIA FIBRA FINCA FLACO FLORA FONDO FRASE FRESA FRUTA FUEGO FUNDA GAFAS GALLO GANSO GARRA GATOS GENTE GLOBO GOLPE GORRO GOTAS GRADO GRANO GRASA GRUPO GUSTO HABLA HACHA HIELO HOGAR HOJAS HONGO HORNO HOTEL HUEVO HUMOR IDEAS ISLAS JAMON JARRA JAULA JOVEN JOYAS JUEGO JUGAR JUNIO LABIO LAPIZ LARGO LATAS LECHE LENTO LETRA LIBRO LIMON LINEA LISTA LLAMA LLAVE LOBOS LUCES LUNES MADRE MAGIA MANGO MANOS MANTA MARCO MAREA MARZO MEDIA MELON MENTA MESAS METRO MIEDO MIMOS MONTE MORAS MOTOR MUNDO MUSEO MUSGO NADAR NARIZ NIEVE NIVEL NOCHE NORTE NOTAS NOVIA NUBES NUEVO OBRAS OCASO OLIVA ONDAS OREJA ORUGA OSTRA PADRE PALMA PANDA PAPEL PARED PASTA PATIO PATOS PAUSA PECES PEINE PERRO PIANO PIEZA PILAR PINTA PIZZA PLATO PLAYA PLAZA PLUMA POEMA POLLO POTRO PRADO PRIMO PULPO PUNTO QUESO RADIO RAMAS RATON RAYOS RELOJ REINA RESTO RISAS ROBOT ROCAS RONDA ROSAS RUBIO RUEDA RUIDO RUMBO SABOR SALSA SALTO SALUD SANTO SELVA SERIE SIGLO SILLA SOBRE SOPAS SUELO SUSTO TABLA TACOS TARDE TARTA TECHO TEJAS TENIS TIGRE TINTA TIRAR TOMAR TORRE TRAJE TRIGO TROZO TRUCO TURNO VACAS VALLE VAPOR VASOS VELAS VERDE VIAJE VIDEO VINOS VIRUS VISTA VOCES VUELO ZORRO ZUMOS BELEN RENOS MAGOS BOLAS")
-  .split(" ").filter(p => /^[A-Z]{5}$/.test(p));
+const LISTAS = {
+  3: "SOL MAR PAN LUZ OSO RIO PEZ SAL MES DIA VOZ RED GAS TIO TIA REY LEY FIN UVA OJO OCA AVE ASA ORO ARO ALA AJO COL BAR BUS DOS MIL GOL TOS PIE ZOO MAL FEO SED SUR VEZ HOY TAL PAZ LIO GEL TUL RON",
+  4: "CASA MESA GATO LUNA ROSA PATO MANO PELO BOCA CARA OJOS PIES NUBE AGUA ARCO VASO COPA PERA LIMA COCO TREN AUTO MOTO BICI BOTE ISLA RAYO LAGO MONO LORO PUMA ORCA FOCA VACA TORO RANA SAPO CAMA SOFA MAPA TAZA OLLA SOPA PAPA CAFE MIEL NATA PAVO VINO BESO AMOR ROJO AZUL GRIS DEDO PIEL CODO SEDA LANA HOJA FLOR RAMA LEON OSOS BUHO NIDO CUNA HADA ELFO MAGO VELA NOEL NAVE PALA DADO FARO",
+  5: "ACERO AGUJA ALDEA ALTAR AMIGO ANCHO ANGEL ANIMO ARBOL ARENA ARROZ ASTRO ATLAS AVION AYUDA BAILE BALON BANCO BARCO BARRO BESOS BICHO BLUSA BOCAS BODAS BOLSA BOTAS BRAZO BRISA BROMA BURRO CABRA CAJAS CALLE CALOR CAMPO CANAL CANTO CARNE CARTA CASAS CAUSA CEBRA CENAR CERDO CHICO CIELO CINTA CIRCO CLAVE CLIMA COCHE COFRE COLOR COMER CONDE COPAS CORAL CORTE COSTA CREMA CUERO CULPA CURVA DANZA DATOS DEDOS DIETA DISCO DOLOR DUCHA DULCE DUQUE ENERO ETAPA FALDA FAROL FAVOR FECHA FERIA FIBRA FINCA FLACO FLORA FONDO FRASE FRESA FRUTA FUEGO FUNDA GAFAS GALLO GANSO GARRA GATOS GENTE GLOBO GOLPE GORRO GOTAS GRADO GRANO GRASA GRUPO GUSTO HABLA HACHA HIELO HOGAR HOJAS HONGO HORNO HOTEL HUEVO HUMOR IDEAS ISLAS JAMON JARRA JAULA JOVEN JOYAS JUEGO JUGAR JUNIO LABIO LAPIZ LARGO LATAS LECHE LENTO LETRA LIBRO LIMON LINEA LISTA LLAMA LLAVE LOBOS LUCES LUNES MADRE MAGIA MANGO MANOS MANTA MARCO MAREA MARZO MEDIA MELON MENTA MESAS METRO MIEDO MIMOS MONTE MORAS MOTOR MUNDO MUSEO MUSGO NADAR NARIZ NIEVE NIVEL NOCHE NORTE NOTAS NOVIA NUBES NUEVO OBRAS OCASO OLIVA ONDAS OREJA ORUGA OSTRA PADRE PALMA PANDA PAPEL PARED PASTA PATIO PATOS PAUSA PECES PEINE PERRO PIANO PIEZA PILAR PINTA PIZZA PLATO PLAYA PLAZA PLUMA POEMA POLLO POTRO PRADO PRIMO PULPO PUNTO QUESO RADIO RAMAS RATON RAYOS RELOJ REINA RESTO RISAS ROBOT ROCAS RONDA ROSAS RUBIO RUEDA RUIDO RUMBO SABOR SALSA SALTO SALUD SANTO SELVA SERIE SIGLO SILLA SOBRE SOPAS SUELO SUSTO TABLA TACOS TARDE TARTA TECHO TEJAS TENIS TIGRE TINTA TIRAR TOMAR TORRE TRAJE TRIGO TROZO TRUCO TURNO VACAS VALLE VAPOR VASOS VELAS VERDE VIAJE VIDEO VINOS VIRUS VISTA VOCES VUELO ZORRO ZUMOS BELEN RENOS MAGOS BOLAS",
+  6: "ABUELA ACEITE AGOSTO AMIGOS ANILLO ATAQUE BANANA BARRIO BRILLO BUFALO CABEZA CADENA CAMINO CAMION CAMISA CANELA CARETA CARTON CASTOR CEREZA CHISTE CIUDAD COCINA COHETE COLINA CONEJO CORDON CORONA CUENTO DIBUJO DINERO DOMINO DRAGON ESPEJO ESTUFA FABULA FIESTA FUTBOL GLOBOS GUANTE HELADO HIERRO JARDIN JIRAFA LADRON LAGUNA LANCHA MADERA MALETA MARTES MEDUSA MONEDA MUSICA NOVIOS PALOMA PARQUE PASTEL PATATA PELOTA PEPINO PIRATA PLANTA PLAYAS POSTRE PUENTE PUERTA REGALO ROSTRO SANDIA SEMANA SIRENA SOMBRA TOMATE TRINEO TURRON VERANO VIENTO ZAPATO"
+};
+const PALABRAS = Object.fromEntries(Object.entries(LISTAS).map(([n, t]) => [n, t.split(" ").filter(p => new RegExp(`^[A-Z]{${n}}$`).test(p))]));
+let dLargo = "5";
+try { dLargo = localStorage.getItem("salita-wordle-largo") || "5"; } catch(e) {}
 const W_INTENTOS = 6;
 let dj = null, dHist = {}, dFuente = null, dVigia = null, dEscribiendo = "";
 
@@ -1759,9 +1792,9 @@ const tapar = p => btoa(p.split("").reverse().join(""));
 const destapar = t => { try { return atob(t).split("").reverse().join(""); } catch(e) { return ""; } };
 
 function colores(intento, secreta){
-  const res = Array(5).fill("gris"), quedan = {};
-  for (let i = 0; i < 5; i++) { if (intento[i] === secreta[i]) res[i] = "verde"; else quedan[secreta[i]] = (quedan[secreta[i]] || 0) + 1; }
-  for (let i = 0; i < 5; i++) if (res[i] !== "verde" && quedan[intento[i]]) { res[i] = "amarillo"; quedan[intento[i]]--; }
+  const L = secreta.length, res = Array(L).fill("gris"), quedan = {};
+  for (let i = 0; i < L; i++) { if (intento[i] === secreta[i]) res[i] = "verde"; else quedan[secreta[i]] = (quedan[secreta[i]] || 0) + 1; }
+  for (let i = 0; i < L; i++) if (res[i] !== "verde" && quedan[intento[i]]) { res[i] = "amarillo"; quedan[intento[i]]--; }
   return res;
 }
 const intentosDe = (j, q) => { const x = j.intentos && j.intentos[q]; return Array.isArray(x) ? x : Object.values(x || {}); };
@@ -1792,12 +1825,13 @@ function ganadorD(j){
 
 function rejilla(id, j, q, mostrarLetras, escribiendo){
   const caja = document.getElementById(id);
-  const sec = destapar(j.palabra), its = intentosDe(j, q);
+  const sec = destapar(j.palabra), its = intentosDe(j, q), L = sec.length;
+  caja.style.gridTemplateColumns = `repeat(${L}, 1fr)`;
   let html = "";
   for (let f = 0; f < W_INTENTOS; f++) {
     const p = its[f] || (f === its.length && escribiendo !== undefined ? escribiendo : "");
     const cols = its[f] ? colores(its[f], sec) : null;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < L; i++) {
       const letra = mostrarLetras || !its[f] ? (p[i] || "") : "";
       html += `<div class="dcasilla ${cols ? cols[i] : p[i] ? "llena" : ""}">${letra}</div>`;
     }
@@ -1839,7 +1873,7 @@ function pintarD(){
   rejilla("d-suya", dj, otro(yo), !!g);
   pintarTeclado(dj);
   document.getElementById("d-teclado").hidden = yoE.terminado;
-  document.getElementById("d-revancha").hidden = !g;
+  document.getElementById("d-otra").hidden = !g;
   const sec = destapar(dj.palabra);
   if (g) {
     escribir(`wordle/historial/${dj.id}`, g).catch(() => {});
@@ -1858,7 +1892,7 @@ async function tecla(k){
   if (e.terminado) return;
   if (k === "BORRAR") dEscribiendo = dEscribiendo.slice(0, -1);
   else if (k === "ENVIAR") {
-    if (dEscribiendo.length < 5) { aviso("Faltan letras"); return; }
+    if (dEscribiendo.length < destapar(dj.palabra).length) { aviso("Faltan letras"); return; }
     const p = dEscribiendo; dEscribiendo = "";
     const its = [...e.its, p];
     dj.intentos = dj.intentos || {}; dj.intentos[yo] = its;
@@ -1868,7 +1902,7 @@ async function tecla(k){
     try { await fetch(`${BASE}/wordle/juego.json`, { method:"PATCH", body: JSON.stringify(cambios) }); } catch(err) { aviso("No se ha podido enviar"); }
     return;
   }
-  else if (/^[A-ZÑ]$/.test(k) && dEscribiendo.length < 5) dEscribiendo += k;
+  else if (/^[A-ZÑ]$/.test(k) && dEscribiendo.length < destapar(dj.palabra).length) dEscribiendo += k;
   pintarD();
 }
 /* Teclado en pantalla y teclado del ordenador */
@@ -1893,8 +1927,14 @@ async function tecla(k){
 async function nuevoDuelo(){
   try {
     let usadas = (await leer("wordle/usadas")) || {};
-    let libres = PALABRAS.filter(p => !usadas[p]);
-    if (!libres.length) { await escribir("wordle/usadas", null); libres = [...PALABRAS]; }
+    const largo = dLargo === "azar" ? ["3", "4", "5", "6"][Math.floor(Math.random() * 4)] : dLargo;
+    let libres = PALABRAS[largo].filter(p => !usadas[p]);
+    if (!libres.length) {
+      /* Se acabaron las de ese largo: se vuelven a poder usar */
+      const quitar = Object.fromEntries(PALABRAS[largo].map(p => [p, null]));
+      await fetch(`${BASE}/wordle/usadas.json`, { method:"PATCH", body: JSON.stringify(quitar) });
+      libres = [...PALABRAS[largo]];
+    }
     const p = libres[Math.floor(Math.random() * libres.length)];
     await escribir("wordle/juego", { id:"d" + Date.now(), palabra:tapar(p), fase:"espera" });
     await escribir(`wordle/usadas/${p}`, true);
@@ -1902,6 +1942,15 @@ async function nuevoDuelo(){
   } catch(e) {}
 }
 document.getElementById("d-empezar").addEventListener("click", nuevoDuelo);
+function pintarLargos(){
+  document.querySelectorAll("[data-largo]").forEach(b => { b.classList.toggle("on", b.dataset.largo === dLargo); b.setAttribute("aria-pressed", b.dataset.largo === dLargo); });
+}
+document.querySelectorAll("[data-largo]").forEach(b => b.addEventListener("click", () => {
+  dLargo = b.dataset.largo;
+  try { localStorage.setItem("salita-wordle-largo", dLargo); } catch(e) {}
+  pintarLargos();
+}));
+pintarLargos();
 document.getElementById("d-revancha").addEventListener("click", nuevoDuelo);
 document.getElementById("d-listo").addEventListener("click", () => { if (dj) escribir(`wordle/juego/listos/${yo}`, dj.id).then(recargarD).catch(() => {}); });
 
