@@ -151,7 +151,7 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 .tabla-stop .pal.no{background:rgba(200,16,46,.25);color:#ffd0d7;text-decoration:line-through}
 .tabla-stop .juzgar{cursor:pointer;outline:1px dashed rgba(246,238,221,.5)}
 body.ancho main{max-width:980px}
-#w-lienzo{width:100%;height:auto;aspect-ratio:900/560;border-radius:14px;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.3);background:#0b2233}
+#w-lienzo{width:100%;height:auto;aspect-ratio:960/600;border-radius:14px;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.3);background:#0b2233}
 .w-info{display:flex;justify-content:space-between;width:100%;font-weight:800;font-size:.95rem;gap:10px;flex-wrap:wrap}
 .w-mandos{display:flex;gap:12px;justify-content:center;width:100%}
 .w-boton{flex:1;max-width:110px;border:none;border-radius:14px;background:var(--crema);color:var(--acebo-oscuro);font-size:1.6rem;font-weight:800;padding:14px 0;
@@ -226,7 +226,7 @@ body.ancho main{max-width:980px}
     </button>
     <button class="tarjeta-juego" id="ir-worms">
       <span class="ico">⛄</span>
-      <span><strong>Batalla de nieve</strong><span>Muñeco de nieve contra galleta de jengibre. Saltos, armas por el mapa y terreno que se rompe.</span></span>
+      <span><strong>Batalla de nieve</strong><span>3 muñecos de nieve contra 3 galletas de jengibre en una caverna helada. Armas por el mapa.</span></span>
     </button>
     <button class="tarjeta-juego" id="ir-flota">
       <span class="ico">🚢</span>
@@ -360,21 +360,21 @@ body.ancho main{max-width:980px}
     <h2>Batalla de nieve</h2>
     <div class="regla" id="w-vic"></div>
     <div id="w-inicio" class="zona" hidden>
-      <p class="sub">Muñeco de nieve ⛄ contra galleta de jengibre 🍪. Por turnos: te mueves, saltas por los escalones, coges los regalos con armas y disparas. Gana quien deje al otro sin vida o lo tire al agua.</p>
+      <p class="sub">3 muñecos de nieve ⛄ contra 3 galletas de jengibre 🍪 en una caverna helada. En tu turno eliges con quién jugar, te mueves, coges los regalos con armas y disparas. Gana el equipo que quede en pie.</p>
       <button class="boton" id="w-empezar">Empezar batalla</button>
     </div>
     <div id="w-juego" class="zona" hidden>
       <div class="estado" id="w-estado"></div>
       <canvas id="w-lienzo" aria-label="Campo de batalla"></canvas>
-      <div class="w-info"><span id="w-viento"></span><span id="w-arma"></span></div>
+      <div class="w-info"><span id="w-viento"></span><span id="w-equipos"></span><span id="w-arma"></span></div>
       <div class="regla" id="w-aviso" aria-live="polite"></div>
       <div class="w-mandos" id="w-mandos">
         <button class="w-boton" id="w-izq" aria-label="Andar a la izquierda">◀</button>
         <button class="w-boton" id="w-saltar" aria-label="Saltar">⤒</button>
         <button class="w-boton" id="w-der" aria-label="Andar a la derecha">▶</button>
       </div>
-      <div class="w-energia" aria-label="Energía para moverte en este turno"><div id="w-energia"></div></div>
-      <p class="regla">Para disparar: toca el mapa, arrastra hacia atrás como un tirachinas y suelta. En el ordenador: flechas para moverte y espacio para saltar.</p>
+      <button class="boton sec" id="w-cambiar">🔁 Jugar con otro personaje</button>
+      <p class="regla">En tu turno: toca a uno de tus personajes para elegirlo, muévete con ◀ ⤒ ▶ y para disparar toca el mapa, arrastra hacia atrás como un tirachinas y suelta. En el ordenador: flechas, espacio para saltar y Tab para cambiar de personaje.</p>
       <button class="boton" id="w-revancha" hidden>Revancha</button>
       <button class="boton sec" id="w-reiniciar">🔄 Reiniciar partida</button>
     </div>
@@ -1138,34 +1138,62 @@ document.getElementById("volver-s").addEventListener("click", () => { cerrarStop
 
 /* =========================================================
    BATALLA DE NIEVE (tipo Worms)
-   Muñeco de nieve (Néstor) contra galleta de jengibre (Carla), siempre en el mismo mapa con escalones.
-   Por turnos: te mueves y saltas, coges armas del mapa y disparas arrastrando hacia atrás (tirachinas).
+   Equipo Néstor (3 muñecos de nieve) contra equipo Carla (3 galletas de jengibre),
+   en un mapa tipo caverna: techo de roca, paredes, islas flotantes y escalones.
+   En tu turno eliges con qué personaje jugar, te mueves, coges armas y disparas con el tirachinas.
    Quien dispara calcula el disparo entero y lo guarda; el otro móvil lo reproduce igual.
    ========================================================= */
-const MW = 900, MH = 560, AGUA = 528, ENERGIA = 170;
-const SUELO = [[0,700],[40,700],[46,420],[120,405],[200,412],[270,398],[322,428],[345,472],[420,478],[440,500],[460,500],[480,478],[555,472],[578,428],[630,398],[700,410],[780,405],[854,420],[860,700],[900,700]];
-const PLATAFORMAS = [[80,352,80,14],[185,298,80,14],[300,246,80,14],[400,196,100,14],[520,246,80,14],[635,298,80,14],[740,352,80,14],[345,440,30,12],[525,440,30,12]];
-const SALIDAS = [[100,380],[235,380],[395,450],[505,450],[665,370],[800,370],[120,330],[225,280],[340,230],[560,230],[675,280],[780,330],[450,180]];
+const MW = 960, MH = 600, AGUA = 566;
+const EQUIPOS = {
+  nestor: { nombre:"Equipo Néstor", ico:"⛄", miembros:["Copito", "Nevado", "Frosti"] },
+  carla:  { nombre:"Equipo Carla",  ico:"🍪", miembros:["Canela", "Jengi", "Miga"] }
+};
+/* Formas del mapa: elipses [cx, cy, rx, ry] y losas [x, y, ancho, alto] (arriba planas para poder estar de pie) */
+const ELIPSES = [
+  [60, 30, 210, 120], [0, 250, 75, 250], [560, 60, 180, 62], [645, 118, 38, 52], [910, 20, 260, 110], [962, 270, 85, 270],
+  [268, 290, 125, 45], [392, 342, 92, 34], [478, 208, 42, 20], [672, 300, 112, 60], [835, 315, 100, 60],
+  [175, 575, 195, 150], [505, 590, 125, 200], [815, 600, 225, 125]
+];
+const LOSAS = [
+  [148, 252, 236, 24], [300, 318, 172, 22], [436, 190, 84, 14], [575, 262, 190, 22], [735, 280, 175, 20],
+  [70, 452, 105, 16], [255, 468, 95, 16], [425, 438, 150, 16], [690, 500, 115, 16], [860, 452, 80, 16]
+];
+const SALIDAS = [[200,230],[300,230],[340,300],[440,300],[470,170],[610,240],[700,240],[790,260],[860,260],
+  [110,380],[230,380],[300,450],[470,370],[520,420],[730,480],[820,460],[890,430],[120,430]];
+const DECORADO = [["pino",190,252],["baston",350,252],["pino",620,262],["pino",880,280],["baston",470,190],
+  ["pino",120,452],["baston",300,468],["pino",560,438],["baston",740,500],["pino",900,452]];
 const ARMAS = {
   bola:     { nombre:"Bola de nieve", r:28, dmg:30, viento:1,   peso:1 },
   gigante:  { nombre:"Bolazo",        r:46, dmg:55, viento:.35, peso:1.3 },
   regalo:   { nombre:"Regalo bomba",  r:40, dmg:48, viento:.6,  peso:1, rebota:true, mecha:150 },
   carambano:{ nombre:"Carámbanos",    r:18, dmg:22, viento:.8,  peso:1, divide:true }
 };
-const OBJETOS = ["gigante", "regalo", "carambano", "chocolate"];
 const NOMBRE_OBJ = { gigante:"Bolazo", regalo:"Regalo bomba", carambano:"Carámbanos", chocolate:"Chocolate caliente (+30 de vida)" };
 
-function alturaSuelo(x){
-  for (let i = 0; i < SUELO.length - 1; i++) {
-    const [x1, y1] = SUELO[i], [x2, y2] = SUELO[i + 1];
-    if (x >= x1 && x <= x2) return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+/* Ruido con semilla fija para que los bordes de la roca sean irregulares pero iguales en los dos móviles */
+function hashR(x, y){ let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function ruido(x, y){
+  const t = 22, gx = Math.floor(x / t), gy = Math.floor(y / t), fx = x / t - gx, fy = y / t - gy;
+  const s = v => v * v * (3 - 2 * v), u = s(fx), w = s(fy);
+  const a = hashR(gx, gy), b = hashR(gx + 1, gy), c = hashR(gx, gy + 1), d = hashR(gx + 1, gy + 1);
+  return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+}
+let MASCARA_BASE = null;
+function mascaraBase(){
+  if (MASCARA_BASE) return MASCARA_BASE;
+  const m = new Uint8Array(MW * MH);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const r = ruido(x, y) - .5;
+    let dentro = false;
+    for (const [cx, cy, rx, ry] of ELIPSES) { const v = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (v < 1 + r * .45) { dentro = true; break; } }
+    if (!dentro) for (const [lx, ly, w, h] of LOSAS) { if (x >= lx && x < lx + w && y >= ly && y < ly + h + r * 14) { dentro = true; break; } }
+    if (dentro) m[y * MW + x] = 1;
   }
-  return 700;
+  MASCARA_BASE = m;
+  return m;
 }
 function mascaraMapa(crateres){
-  const m = new Uint8Array(MW * MH);
-  for (let x = 0; x < MW; x++) for (let y = Math.max(0, Math.round(alturaSuelo(x))); y < MH; y++) m[y * MW + x] = 1;
-  PLATAFORMAS.forEach(([px, py, w, h]) => { for (let y = py; y < py + h; y++) for (let x = px; x < px + w; x++) m[y * MW + x] = 1; });
+  const m = new Uint8Array(mascaraBase());
   (crateres || []).forEach(c => cavar(m, c.x, c.y, c.r));
   return m;
 }
@@ -1176,14 +1204,15 @@ function cavar(m, cx, cy, r){
       if ((x - cx) ** 2 + (y - cy) ** 2 <= r2) m[y * MW + x] = 0;
 }
 const solido = (m, x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && x < MW && y >= 0 && y < MH && m[y * MW + x] === 1; };
-/* Primer suelo hacia abajo desde un punto */
 function sueloBajo(m, x, desde){ for (let y = Math.max(0, Math.round(desde)); y < MH; y++) if (solido(m, x, y)) return y; return MH + 50; }
+/* Primer hueco con suelo justo debajo, buscando hacia abajo (aunque se empiece dentro de la roca) */
+function sitioDePie(m, x, desde){ for (let y = Math.max(0, Math.round(desde)); y < MH - 1; y++) if (!solido(m, x, y) && solido(m, x, y + 1)) return y; return MH + 50; }
 
 /* ---- Simulación de un disparo (solo en el móvil que dispara) ---- */
 function simularDisparo(j, m, quien, angulo, fuerza){
   const pj = JSON.parse(JSON.stringify(j.pj));
   Object.values(pj).forEach(c => { c.vx = 0; c.vy = 0; });
-  const armaId = pj[quien].arma || "bola", a = ARMAS[armaId];
+  const equipo = pj[quien].e, armaId = (j.armas && j.armas[equipo]) || "bola", a = ARMAS[armaId];
   const viento = j.viento, frames = [], expl = [], nuevos = [];
   const tirador = pj[quien];
   const ang = angulo * Math.PI / 180, v = fuerza / 100 * 13.5;
@@ -1235,7 +1264,6 @@ function simularDisparo(j, m, quien, angulo, fuerza){
     frames.push({ p: proy.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tipo]),
                   c: Object.fromEntries(Object.entries(pj).map(([id, c]) => [id, [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10]])) });
   };
-
   while (proy.length && f < 1500) {
     const siguientes = [];
     for (const p of proy) {
@@ -1262,7 +1290,7 @@ function simularDisparo(j, m, quien, angulo, fuerza){
         } else { p.x = nx; p.y = ny; }
       }
       if (!fin && p.arma.rebota && p.edad >= p.arma.mecha) { explotar(p.x, p.y, p.arma); fin = true; }
-      if (!fin && (p.y > MH + 20 || p.x < -300 || p.x > MW + 300)) fin = true;
+      if (!fin && (p.y > MH + 20 || p.x < -300 || p.x > MW + 300 || p.y < -600)) fin = true;
       if (!fin) siguientes.push(p);
     }
     proy = siguientes;
@@ -1275,34 +1303,38 @@ function simularDisparo(j, m, quien, angulo, fuerza){
     if (!moviendo) break;
   }
   Object.values(pj).forEach(c => { c.x = Math.round(c.x * 10) / 10; c.y = Math.round(c.y * 10) / 10; delete c.vx; delete c.vy; });
-  pj[quien].arma = "bola";
-
-  const vivos = Object.entries(pj).filter(([, c]) => !c.muerto).map(([id]) => id);
-  const ganador = vivos.length === 2 ? "" : vivos.length === 1 ? vivos[0] : "empate";
   return {
-    ...j, pj, n:(j.n || 0) + 1, turno:otro(quien), viento:Math.round((Math.random() * 2 - 1) * 10) / 10,
-    crateres:[...(j.crateres || []), ...nuevos], ganador:ganador || "-",
+    ...j, pj, n:(j.n || 0) + 1, turno:otro(equipo), viento:Math.round((Math.random() * 2 - 1) * 10) / 10,
+    crateres:[...(j.crateres || []), ...nuevos], ganador: ganadorDe(pj) || "-",
+    armas:{ ...(j.armas || {}), [equipo]:"bola" }, ultimo:{ ...(j.ultimo || {}), [equipo]:quien }, activo:"-",
     disparo:{ n:(j.n || 0) + 1, por:quien, arma:armaId, frames, expl:expl.length ? expl : [{ t:-1 }] }
   };
+}
+function vivosDe(pj, e){ return Object.entries(pj).filter(([, c]) => c.e === e && !c.muerto).map(([id]) => id); }
+function ganadorDe(pj){
+  const n = vivosDe(pj, "nestor").length, c = vivosDe(pj, "carla").length;
+  return n && c ? "" : n ? "nestor" : c ? "carla" : "empate";
 }
 
 /* ---- Estado ---- */
 let wj = null, wHist = {}, wFuente = null, wVigia = null, wBucle = null;
 let wMascara = null, wMascaraId = null, wCrateresPintados = 0, wTierraSucia = true;
 let wAnim = null, wUltimoAnimado = -1, wVista = null, wParticulas = [], wTemblor = 0;
-let wEnergia = ENERGIA, wEnergiaTurno = -1, wVy = 0, wTeclas = { izq:false, der:false, saltar:false };
-let wUltimoEnvio = 0, wEnvioPendiente = null, wTiro = null;
+let wVy = 0, wTeclas = { izq:false, der:false, saltar:false }, wSel = null, wSelTurno = -1;
+let wUltimoEnvio = 0, wEnvioPendiente = null, wEnvioTimer = null, wTiro = null;
 
 const wCanvas = document.getElementById("w-lienzo"), wCtx = wCanvas.getContext("2d");
 wCanvas.width = MW; wCanvas.height = MH;
 const wTierraCanvas = document.createElement("canvas"); wTierraCanvas.width = MW; wTierraCanvas.height = MH;
 
 function normalizarW(j){
-  if (!j || !j.id || !j.pj) return null;
+  if (!j || !j.id || !j.pj || !j.armas) return null;
   j.crateres = Array.isArray(j.crateres) ? j.crateres : Object.values(j.crateres || {});
   j.objetos = Array.isArray(j.objetos) ? j.objetos : Object.values(j.objetos || {});
   j.ganador = j.ganador && j.ganador !== "-" ? j.ganador : "";
-  ["nestor", "carla"].forEach(id => { const c = j.pj[id]; c.arma = c.arma || "bola"; c.muerto = !!c.muerto; c.ahogado = !!c.ahogado; });
+  j.activo = j.activo && j.activo !== "-" ? j.activo : "";
+  j.ultimo = j.ultimo || {};
+  Object.values(j.pj).forEach(c => { c.muerto = !!c.muerto; c.ahogado = !!c.ahogado; });
   return j;
 }
 async function recargarW(){
@@ -1313,22 +1345,34 @@ async function recargarW(){
     document.getElementById("w-error").classList.remove("ver");
   } catch(e) { const el = document.getElementById("w-error"); el.textContent = "No se puede conectar. Revisa la conexión a internet."; el.classList.add("ver"); }
 }
-function moviendomeYo(){ return wj && !wj.ganador && !wAnim && wj.turno === yo; }
+function miTurnoW(){ return wj && !wj.ganador && !wAnim && wj.turno === yo; }
+/* Personaje elegido: al empezar tu turno se elige solo el siguiente (puedes cambiarlo) */
+function elegirInicial(){
+  const vivos = vivosDe(wj.pj, yo);
+  if (!vivos.length) { wSel = null; return; }
+  const ult = wj.ultimo[yo], orden = Object.keys(wj.pj).filter(id => wj.pj[id].e === yo);
+  const i = orden.indexOf(ult);
+  for (let k = 1; k <= orden.length; k++) { const id = orden[(i + k + orden.length) % orden.length]; if (vivos.includes(id)) { wSel = id; return; } }
+}
 function recibirW(j){
   const primera = wj === null;
-  /* En mi turno mi posición local manda: la del servidor puede ir atrasada */
-  if (j && wj && j.id === wj.id && j.n === wj.n && j.turno === yo && !j.ganador && !wAnim) {
-    j.pj[yo] = { ...j.pj[yo], x:wj.pj[yo].x, y:wj.pj[yo].y, hp:wj.pj[yo].hp, arma:wj.pj[yo].arma };
+  /* En mi turno la posición de mi personaje la mando yo (la del servidor puede ir atrasada) */
+  if (j && wj && j.id === wj.id && j.n === wj.n && !j.ganador && !wAnim && wSel && j.turno === yo) {
+    j.pj[wSel] = { ...j.pj[wSel], x:wj.pj[wSel].x, y:wj.pj[wSel].y, hp:wj.pj[wSel].hp };
     j.objetos = j.objetos.map((o, i) => wj.objetos[i] && wj.objetos[i].c ? { ...o, c:true } : o);
+    j.armas = { ...j.armas, [yo]: wj.armas[yo] };
   }
   wj = j;
   if (!j) { wVista = null; pintarHudW(); return; }
-  if (wMascaraId !== j.id) { wMascara = mascaraMapa([]); wMascaraId = j.id; wCrateresPintados = 0; wTierraSucia = true; wUltimoAnimado = j.n || 0; wVista = null; wVy = 0; }
+  if (wMascaraId !== j.id) { wMascara = mascaraMapa([]); wMascaraId = j.id; wCrateresPintados = 0; wTierraSucia = true; wUltimoAnimado = j.n || 0; wVista = null; wVy = 0; wSelTurno = -1; }
   if (primera) wUltimoAnimado = j.n || 0;
   const d = j.disparo;
   if (d && d.n > wUltimoAnimado && !wAnim) { wUltimoAnimado = d.n; empezarAnimacion(d); }
   else if (!wAnim) ponerCrateres();
   if (!wVista) wVista = JSON.parse(JSON.stringify(j.pj));
+  Object.keys(j.pj).forEach(id => { if (!wVista[id]) wVista[id] = { ...j.pj[id] }; });
+  if (j.turno === yo && wSelTurno !== j.n && !wAnim) { wSelTurno = j.n; wVy = 0; elegirInicial(); if (wSel) enviarCambios({ activo:wSel }); }
+  if (wSel && j.pj[wSel] && j.pj[wSel].muerto) elegirInicial();
   pintarHudW();
 }
 function ponerCrateres(){
@@ -1356,27 +1400,29 @@ function avanzarAnimacion(){
     wMascara = mascaraMapa(wj.crateres); wCrateresPintados = wj.crateres.length; wTierraSucia = true;
     wVista = JSON.parse(JSON.stringify(wj.pj)); wVy = 0;
     if (wj.ganador) escribir(`worms/historial/${wj.id}`, wj.ganador).catch(() => {});
-    pintarHudW();
+    recibirW(wj);
   }
 }
 
-/* ---- Moverse y saltar (solo en tu turno) ---- */
+/* ---- Moverse y saltar con el personaje elegido (en tu turno, sin límite) ---- */
 function moverPaso(){
-  const c = wj.pj[yo], m = wMascara;
+  if (!wSel || !wj.pj[wSel]) return;
+  const c = wj.pj[wSel], m = wMascara;
   if (c.muerto) return;
   const dir = (wTeclas.der ? 1 : 0) - (wTeclas.izq ? 1 : 0);
   let movido = false;
-  if (dir && wEnergia > 0) {
+  if (dir) {
     const nx = c.x + dir * 1.6;
     let ny = c.y, k = 0;
     while (solido(m, nx, ny) && k < 7) { ny--; k++; }
-    if (!solido(m, nx, ny) && !solido(m, nx, ny - 30) && nx > 2 && nx < MW - 2) { c.x = nx; c.y = ny; wEnergia -= 1.6; movido = true; }
-    c.mira = dir;
+    /* Andando no te tiras al agua sin querer: si delante no hay suelo, te paras en el borde */
+    const sinSuelo = solido(m, c.x, c.y + 1) && sueloBajo(m, nx, ny) > AGUA;
+    if (!sinSuelo && !solido(m, nx, ny) && !solido(m, nx, ny - 30) && nx > 2 && nx < MW - 2) { c.x = nx; c.y = ny; movido = true; }
+    if (c.mira !== dir) { c.mira = dir; movido = true; }
   }
   const enSuelo = solido(m, c.x, c.y + 1);
-  if (wTeclas.saltar && enSuelo && wEnergia >= 12) { wVy = -6.4; wEnergia -= 12; wTeclas.saltar = false; }
+  if (wTeclas.saltar && enSuelo) wVy = -6.4;
   wTeclas.saltar = false;
-  /* Gravedad */
   if (!enSuelo || wVy < 0) {
     wVy = Math.min(wVy + .3, 9);
     const pasos = Math.ceil(Math.abs(wVy)), sig = Math.sign(wVy);
@@ -1389,30 +1435,32 @@ function moverPaso(){
   } else wVy = 0;
   if (!movido) return;
   c.x = Math.round(c.x * 10) / 10; c.y = Math.round(c.y * 10) / 10;
-  wVista[yo].x = c.x; wVista[yo].y = c.y;
-  /* Coger objetos al pasar */
+  wVista[wSel].x = c.x; wVista[wSel].y = c.y; wVista[wSel].mira = c.mira;
   const cambios = {};
   wj.objetos.forEach((o, i) => {
     if (o.c) return;
     const oy = objetoY(o);
     if (Math.abs(o.x - c.x) < 16 && Math.abs(oy - (c.y - 10)) < 22) {
       o.c = true; cambios[`objetos/${i}/c`] = true;
-      if (o.t === "chocolate") { c.hp = Math.min(100, c.hp + 30); cambios[`pj/${yo}/hp`] = c.hp; avisoW("☕ ¡Chocolate caliente! +30 de vida"); }
-      else { c.arma = o.t; cambios[`pj/${yo}/arma`] = o.t; avisoW(`¡Has cogido ${NOMBRE_OBJ[o.t]}! Se usa en tu próximo disparo`); }
-      wVista[yo].hp = c.hp; pintarHudW();
+      if (o.t === "chocolate") { c.hp = Math.min(100, c.hp + 30); cambios[`pj/${wSel}/hp`] = c.hp; avisoW(`☕ ¡Chocolate caliente! ${c.n} recupera 30 de vida`); }
+      else { wj.armas[yo] = o.t; cambios[`armas/${yo}`] = o.t; avisoW(`¡Has cogido ${NOMBRE_OBJ[o.t]}! Se usa en tu próximo disparo`); }
+      wVista[wSel].hp = c.hp; pintarHudW();
     }
   });
   if (c.y > AGUA + 12) {
+    /* Si un personaje se cae al agua saltando, se ahoga y pasa el turno */
     c.muerto = true; c.ahogado = true; c.hp = 0;
-    escribir("worms/juego", { ...wj, ganador:otro(yo), crateres:wj.crateres.length ? wj.crateres : [{ x:-100, y:-100, r:1 }] }).catch(() => {});
+    const nuevo = { ...wj, n:(wj.n || 0) + 1, turno:otro(yo), activo:"-", ultimo:{ ...wj.ultimo, [yo]:wSel }, ganador: ganadorDe(wj.pj) || "-",
+      crateres: wj.crateres.length ? wj.crateres : [{ x:-100, y:-100, r:1 }] };
+    delete nuevo.disparo;
+    avisoW(`💦 ${c.n} se ha caído al agua`);
+    escribir("worms/juego", nuevo).then(recargarW).catch(() => {});
     return;
   }
-  Object.assign(cambios, { [`pj/${yo}/x`]: c.x, [`pj/${yo}/y`]: c.y });
+  Object.assign(cambios, { [`pj/${wSel}/x`]: c.x, [`pj/${wSel}/y`]: c.y, [`pj/${wSel}/mira`]: c.mira || 1 });
   enviarCambios(cambios);
-  pintarEnergia();
 }
 /* Se mandan como mucho unas 7 veces por segundo para no saturar */
-let wEnvioTimer = null;
 function enviarCambios(c){
   wEnvioPendiente = { ...(wEnvioPendiente || {}), ...c };
   const ahora = performance.now();
@@ -1424,9 +1472,20 @@ function enviarCambios(c){
   fetch(`${BASE}/worms/juego.json`, { method:"PATCH", body: JSON.stringify(datos) }).catch(() => {});
 }
 function vaciarEnvio(){ clearTimeout(wEnvioTimer); if (wEnvioPendiente) { wUltimoEnvio = 0; enviarCambios({}); } }
-
-/* Los objetos caen si se les rompe el suelo */
 function objetoY(o){ return Math.min(sueloBajo(wMascara, o.x, o.y - 6), AGUA + 30) - 9; }
+
+function seleccionar(id){
+  if (!miTurnoW() || !wj.pj[id] || wj.pj[id].e !== yo || wj.pj[id].muerto) return;
+  wSel = id; wVy = 0; wTeclas.izq = wTeclas.der = false;
+  enviarCambios({ activo:id });
+  pintarHudW();
+}
+function siguientePersonaje(){
+  if (!miTurnoW()) return;
+  const vivos = vivosDe(wj.pj, yo);
+  if (vivos.length < 2) return;
+  seleccionar(vivos[(vivos.indexOf(wSel) + 1) % vivos.length]);
+}
 
 /* ---- Dibujo ---- */
 function pintarTierra(){
@@ -1438,9 +1497,11 @@ function pintarTierra(){
       if (wMascara[y * MW + x]) {
         prof++;
         let r, g, b;
+        const abajoVacio = y + 1 < MH && !wMascara[(y + 1) * MW + x];
+        const ladoVacio = (x > 0 && !wMascara[y * MW + x - 1]) || (x < MW - 1 && !wMascara[y * MW + x + 1]);
         if (prof <= 6) { r = 246; g = 250; b = 255; }
-        else { const t = Math.min(1, prof / 140); r = 150 - t * 70; g = 186 - t * 80; b = 210 - t * 70; }
-        if ((x * 7 + y * 13) % 23 === 0 && prof > 6) { r += 18; g += 18; b += 18; }
+        else if (abajoVacio || ladoVacio) { r = 70; g = 96; b = 120; }
+        else { const t = Math.min(1, prof / 120), n = ruido(x * 2.3, y * 2.3); r = 158 - t * 70 + n * 22; g = 190 - t * 80 + n * 22; b = 214 - t * 70 + n * 18; }
         px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = 255;
       } else { prof = 0; px[i + 3] = 0; }
     }
@@ -1450,12 +1511,7 @@ function pintarTierra(){
 }
 function dibujarMuneco(c, x, y, mira){
   const ctx = wCtx;
-  if (c.muerto) {
-    if (c.ahogado) return;
-    ctx.fillStyle = "#e9f3f7"; ctx.beginPath(); ctx.ellipse(x, y - 3, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#1d1d1d"; ctx.fillRect(x - 5, y - 8, 10, 3);
-    return;
-  }
+  if (c.muerto) { if (c.ahogado) return; ctx.fillStyle = "#e9f3f7"; ctx.beginPath(); ctx.ellipse(x, y - 3, 14, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#1d1d1d"; ctx.fillRect(x - 5, y - 8, 10, 3); return; }
   ctx.fillStyle = "#fbfdff"; ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(x, y - 9, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(x, y - 24, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1469,13 +1525,8 @@ function dibujarMuneco(c, x, y, mira){
 }
 function dibujarGalleta(c, x, y, mira){
   const ctx = wCtx;
-  if (c.muerto) {
-    if (c.ahogado) return;
-    ctx.fillStyle = "#b5713a"; [-8, -2, 5].forEach((dx, k) => { ctx.beginPath(); ctx.arc(x + dx, y - 3 - k % 2, 3.5, 0, Math.PI * 2); ctx.fill(); });
-    return;
-  }
-  const cuerpo = "#c47a3d", borde = "#8a4f22";
-  ctx.fillStyle = cuerpo; ctx.strokeStyle = borde; ctx.lineWidth = 1.2;
+  if (c.muerto) { if (c.ahogado) return; ctx.fillStyle = "#b5713a"; [-8, -2, 5].forEach((dx, k) => { ctx.beginPath(); ctx.arc(x + dx, y - 3 - k % 2, 3.5, 0, Math.PI * 2); ctx.fill(); }); return; }
+  ctx.fillStyle = "#c47a3d"; ctx.strokeStyle = "#8a4f22"; ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(x - 4, y - 17); ctx.lineTo(x - 13, y - 14); ctx.lineTo(x - 12, y - 10); ctx.lineTo(x - 5, y - 12);
   ctx.lineTo(x - 7, y - 1); ctx.lineTo(x - 3, y); ctx.lineTo(x, y - 6); ctx.lineTo(x + 3, y); ctx.lineTo(x + 7, y - 1);
@@ -1487,22 +1538,22 @@ function dibujarGalleta(c, x, y, mira){
   [[-11, -13], [11, -13]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.moveTo(x + dx - 1.5, y + dy - 1.5); ctx.lineTo(x + dx + 1.5, y + dy + 1.5); ctx.stroke(); });
   ctx.fillStyle = "#fff"; [[-2.8, -26], [2.8, -26]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + dx + mira * .6, y + dy, 1.4, 0, Math.PI * 2); ctx.fill(); });
   ctx.fillStyle = "#c8102e"; [-13, -8].forEach(dy => { ctx.beginPath(); ctx.arc(x, y + dy, 1.6, 0, Math.PI * 2); ctx.fill(); });
-  /* Lacito */
-  ctx.fillStyle = "#c8102e";
   ctx.beginPath(); ctx.moveTo(x + 3, y - 31); ctx.lineTo(x + 10, y - 35); ctx.lineTo(x + 10, y - 28); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(x + 3, y - 31); ctx.lineTo(x - 4, y - 35); ctx.lineTo(x - 4, y - 28); ctx.closePath(); ctx.fill();
   ctx.fillStyle = "#ff8fa3"; ctx.beginPath(); ctx.arc(x + 3, y - 31, 1.8, 0, Math.PI * 2); ctx.fill();
 }
-function dibujarJugador(id, c){
-  const x = c.x, y = c.y, mira = c.mira || (id === "nestor" ? 1 : -1);
-  if (id === "nestor") dibujarMuneco(c, x, y, mira); else dibujarGalleta(c, x, y, mira);
+function dibujarPersonaje(id, c, activo){
+  const x = c.x, y = c.y, mira = c.mira || (c.e === "nestor" ? 1 : -1), ctx = wCtx;
+  if (c.e === "nestor") dibujarMuneco(c, x, y, mira); else dibujarGalleta(c, x, y, mira);
   if (c.muerto) return;
-  const ctx = wCtx;
-  ctx.font = "bold 11px Nunito, sans-serif"; ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(x - 21, y - 58, 42, 7);
-  ctx.fillStyle = c.hp > 50 ? "#4dd17f" : c.hp > 25 ? "#f2c14e" : "#ff5a5a"; ctx.fillRect(x - 20, y - 57, 40 * Math.max(0, c.hp) / 100, 5);
-  ctx.fillStyle = "#fff"; ctx.fillText(`${JUG[id].nombre} ${Math.max(0, Math.round(c.hp))}`, x, y - 62);
-  if (c.arma && c.arma !== "bola") { ctx.font = "13px sans-serif"; ctx.fillText({ gigante:"⚪", regalo:"🎁", carambano:"🧊" }[c.arma] || "", x + 28, y - 52); }
+  const color = c.e === "nestor" ? "#f2c14e" : "#ff6b7f";
+  ctx.font = "bold 10px Nunito, sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(x - 17, y - 58, 34, 13);
+  ctx.fillStyle = color; ctx.fillText(`${c.n} ${Math.max(0, Math.round(c.hp))}`, x, y - 48);
+  if (activo) {
+    const b = Math.sin(performance.now() / 180) * 3;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x - 6, y - 70 + b); ctx.lineTo(x + 6, y - 70 + b); ctx.lineTo(x, y - 62 + b); ctx.fill();
+  }
 }
 function dibujarObjeto(o){
   const ctx = wCtx, x = o.x, y = objetoY(o), b = Math.sin(performance.now() / 300 + x) * 2;
@@ -1513,12 +1564,27 @@ function dibujarObjeto(o){
     ctx.fillStyle = "#6b3a1e"; ctx.fillRect(-6, -5, 10, 3);
     ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3, -9); ctx.quadraticCurveTo(-1, -13, -3, -16); ctx.stroke();
   } else {
-    const col = { gigante:"#5aa9e6", regalo:"#c8102e", carambano:"#2f9e5b" }[o.t];
-    ctx.fillStyle = col; ctx.fillRect(-8, -7, 16, 14);
+    ctx.fillStyle = { gigante:"#5aa9e6", regalo:"#c8102e", carambano:"#2f9e5b" }[o.t]; ctx.fillRect(-8, -7, 16, 14);
     ctx.fillStyle = "#d9a93b"; ctx.fillRect(-1.5, -7, 3, 14); ctx.fillRect(-8, -1.5, 16, 3);
     ctx.beginPath(); ctx.arc(-3, -9, 3, 0, Math.PI * 2); ctx.arc(3, -9, 3, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+}
+function dibujarDecorado(){
+  const ctx = wCtx;
+  DECORADO.forEach(([t, x, y]) => {
+    if (!solido(wMascara, x, y + 1) || solido(wMascara, x, y - 4)) return;
+    if (t === "pino") {
+      ctx.fillStyle = "#5b3a22"; ctx.fillRect(x - 2, y - 7, 4, 7);
+      ctx.fillStyle = "#1f6b4c"; [[0, 26, 11], [9, 20, 9], [17, 14, 6]].forEach(([dy, h, w]) => { ctx.beginPath(); ctx.moveTo(x, y - 6 - dy - h + 6); ctx.lineTo(x - w, y - 6 - dy + 4); ctx.lineTo(x + w, y - 6 - dy + 4); ctx.fill(); });
+      ctx.fillStyle = "#fff"; ctx.fillRect(x - 6, y - 12, 3, 2); ctx.fillRect(x + 3, y - 20, 3, 2);
+    } else {
+      ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 18); ctx.arc(x + 5, y - 18, 5, Math.PI, 0); ctx.stroke();
+      ctx.strokeStyle = "#c8102e"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 18); ctx.arc(x + 5, y - 18, 5, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineCap = "butt";
+    }
+  });
 }
 function dibujarProyectil(p){
   const [x, y, t] = p, ctx = wCtx;
@@ -1532,38 +1598,39 @@ function dibujarW(){
   ctx.save();
   if (wTemblor > 0) { ctx.translate((Math.random() - .5) * wTemblor, (Math.random() - .5) * wTemblor); wTemblor *= .85; if (wTemblor < .5) wTemblor = 0; }
   const cielo = ctx.createLinearGradient(0, 0, 0, MH);
-  cielo.addColorStop(0, "#071a2b"); cielo.addColorStop(1, "#173d52");
+  cielo.addColorStop(0, "#0b2a44"); cielo.addColorStop(1, "#2b6f8f");
   ctx.fillStyle = cielo; ctx.fillRect(-20, -20, MW + 40, MH + 40);
-  ctx.fillStyle = "rgba(255,255,255,.7)";
-  for (let i = 0; i < 60; i++) ctx.fillRect((i * 137) % MW, (i * 71) % 230, 1.5, 1.5);
-  ctx.fillStyle = "#fff6d5"; ctx.beginPath(); ctx.arc(800, 70, 28, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#071a2b"; ctx.beginPath(); ctx.arc(789, 63, 25, 0, Math.PI * 2); ctx.fill();
-  /* Arbolitos de fondo */
-  [[150, 395], [260, 390], [640, 390], [760, 398]].forEach(([tx, ty]) => {
-    ctx.fillStyle = "rgba(15,61,46,.55)"; ctx.beginPath(); ctx.moveTo(tx, ty - 46); ctx.lineTo(tx - 16, ty); ctx.lineTo(tx + 16, ty); ctx.fill();
-  });
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  for (let i = 0; i < 70; i++) ctx.fillRect((i * 137) % MW, 90 + (i * 71) % 380, 1.5, 1.5);
+  /* Copos que caen al fondo */
+  const tt = performance.now() / 1000;
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  for (let i = 0; i < 40; i++) { const fx = (i * 97 + tt * 12 * (1 + i % 3)) % MW, fy = (i * 53 + tt * 25 * (1 + i % 2)) % MH; ctx.beginPath(); ctx.arc(fx, fy, 1.4, 0, Math.PI * 2); ctx.fill(); }
 
-  if (wMascara) { if (wTierraSucia) pintarTierra(); ctx.drawImage(wTierraCanvas, 0, 0); }
+  if (wMascara) { if (wTierraSucia) pintarTierra(); ctx.drawImage(wTierraCanvas, 0, 0); dibujarDecorado(); }
   if (wj) wj.objetos.forEach(o => { if (!o.c && objetoY(o) < AGUA) dibujarObjeto(o); });
 
   if (wVista && wj) {
     const fr = wAnim && (wAnim.d.frames || [])[wAnim.i];
+    const activo = wj.turno === yo ? wSel : wj.activo;
     Object.entries(wVista).forEach(([id, v]) => {
+      const real = wj.pj[id];
+      if (!real) return;
       if (!wAnim) {
-        const real = wj.pj[id];
-        if (id === yo && moviendomeYo()) { v.x = real.x; v.y = real.y; }
+        const moviendo = id === wSel && miTurnoW();
+        if (moviendo) { v.x = real.x; v.y = real.y; }
         else if (Math.hypot(real.x - v.x, real.y - v.y) > 80) { v.x = real.x; v.y = real.y; }
         else { v.x += (real.x - v.x) * .3; v.y += (real.y - v.y) * .3; }
         /* Nunca flotando: si no hay suelo debajo, cae */
-        if (!real.muerto && !solido(wMascara, v.x, v.y + 1) && v.y < AGUA + 20 && !(id === yo && moviendomeYo())) { v.y = Math.min(v.y + 3, sueloBajo(wMascara, v.x, v.y) - 1); }
-        v.hp = real.hp; v.muerto = real.muerto; v.ahogado = real.ahogado; v.arma = real.arma; v.mira = real.mira || v.mira;
+        if (!real.muerto && !moviendo && !solido(wMascara, v.x, v.y + 1) && v.y < AGUA + 20) v.y = Math.min(v.y + 3, sueloBajo(wMascara, v.x, v.y) - 1);
+        v.mira = real.mira || v.mira;
       }
-      dibujarJugador(id, v);
+      v.hp = real.hp; v.muerto = real.muerto; v.ahogado = real.ahogado; v.e = real.e; v.n = real.n;
+      dibujarPersonaje(id, v, !wAnim && !wj.ganador && id === activo);
     });
     if (fr && fr.p) fr.p.forEach(dibujarProyectil);
-    /* Tirachinas: flecha de puntería */
-    if (wTiro && moviendomeYo()) {
-      const c = wVista[yo], an = wTiro.ang * Math.PI / 180, l = 22 + wTiro.fu * .9;
+    if (wTiro && miTurnoW() && wSel) {
+      const c = wVista[wSel], an = wTiro.ang * Math.PI / 180, l = 22 + wTiro.fu * .9;
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
       ctx.beginPath(); ctx.moveTo(c.x, c.y - 20); ctx.lineTo(c.x + Math.cos(an) * l, c.y - 20 - Math.sin(an) * l); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#fff"; ctx.font = "bold 13px Nunito, sans-serif"; ctx.textAlign = "center";
@@ -1573,7 +1640,7 @@ function dibujarW(){
   wParticulas = wParticulas.filter(p => p.vida-- > 0);
   wParticulas.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .15; ctx.fillStyle = `rgba(255,255,255,${p.vida / 40})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
   const t = performance.now() / 600;
-  ctx.fillStyle = "rgba(40,110,160,.85)";
+  ctx.fillStyle = "rgba(30,95,150,.88)";
   ctx.beginPath(); ctx.moveTo(-20, MH + 20);
   for (let x = -20; x <= MW + 20; x += 10) ctx.lineTo(x, AGUA + Math.sin(x / 40 + t) * 3);
   ctx.lineTo(MW + 20, MH + 20); ctx.fill();
@@ -1581,14 +1648,13 @@ function dibujarW(){
 }
 function bucleW(){
   if (wAnim) avanzarAnimacion();
-  else if (moviendomeYo()) moverPaso();
+  else if (miTurnoW()) moverPaso();
   dibujarW();
   wBucle = requestAnimationFrame(bucleW);
 }
 
 /* ---- Marcador y textos ---- */
 function avisoW(t){ const el = document.getElementById("w-aviso"); el.textContent = t; clearTimeout(avisoW.t); avisoW.t = setTimeout(() => el.textContent = "", 2600); }
-function pintarEnergia(){ document.getElementById("w-energia").style.width = `${Math.max(0, wEnergia) / ENERGIA * 100}%`; }
 function pintarHudW(){
   const v = { nestor:0, carla:0 };
   Object.values(wHist).forEach(g => { if (v[g] !== undefined) v[g]++; });
@@ -1596,21 +1662,22 @@ function pintarHudW(){
   document.getElementById("w-inicio").hidden = !!wj;
   document.getElementById("w-juego").hidden = !wj;
   if (!wj) return;
-  if (wEnergiaTurno !== wj.n) { wEnergiaTurno = wj.n; wEnergia = ENERGIA; wVy = 0; }
   const est = document.getElementById("w-estado"), vi = wj.viento || 0;
   document.getElementById("w-viento").textContent = vi === 0 ? "Sin viento" : `Viento ${vi < 0 ? "←".repeat(Math.ceil(Math.abs(vi) * 3)) : "→".repeat(Math.ceil(vi * 3))}`;
-  document.getElementById("w-arma").textContent = `Arma: ${ARMAS[wj.pj[yo].arma || "bola"].nombre}`;
+  document.getElementById("w-arma").textContent = `Arma: ${ARMAS[wj.armas[yo] || "bola"].nombre}`;
+  document.getElementById("w-equipos").textContent = `⛄ Néstor: ${vivosDe(wj.pj, "nestor").length} vivos · 🍪 Carla: ${vivosDe(wj.pj, "carla").length} vivos`;
   est.classList.remove("mio");
   document.getElementById("w-revancha").hidden = !(wj.ganador && !wAnim);
-  if (wAnim) est.textContent = wj.disparo && wj.disparo.por === yo ? "¡Allá va! 💥" : `¡${JUG[otro(yo)].nombre} dispara! 💥`;
-  else if (wj.ganador === "empate") est.textContent = "¡Empate! Los dos han caído 🤝";
+  const nombreSel = wSel && wj.pj[wSel] ? wj.pj[wSel].n : "";
+  if (wAnim) est.textContent = wj.disparo && wj.pj[wj.disparo.por] ? `¡${wj.pj[wj.disparo.por].n} dispara! 💥` : "💥";
+  else if (wj.ganador === "empate") est.textContent = "¡Empate! No queda nadie 🤝";
   else if (wj.ganador === yo) est.textContent = "¡Has ganado la batalla! 🎉";
-  else if (wj.ganador) est.textContent = `Gana ${JUG[wj.ganador].nombre} ${wj.ganador === "nestor" ? "⛄" : "🍪"}`;
-  else if (wj.turno === yo) { est.textContent = "Te toca: muévete y arrastra hacia atrás para disparar"; est.classList.add("mio"); }
-  else est.textContent = `Turno de ${JUG[wj.turno].nombre}…`;
-  const mio = moviendomeYo();
+  else if (wj.ganador) est.textContent = `Gana el ${EQUIPOS[wj.ganador].nombre} ${EQUIPOS[wj.ganador].ico}`;
+  else if (wj.turno === yo) { est.textContent = `Te toca con ${nombreSel}: muévete y arrastra hacia atrás para disparar`; est.classList.add("mio"); }
+  else est.textContent = `Turno de ${JUG[wj.turno].nombre}${wj.activo && wj.pj[wj.activo] ? ` (juega con ${wj.pj[wj.activo].n})` : ""}…`;
+  const mio = miTurnoW();
   document.querySelectorAll("#w-mandos button").forEach(b => b.disabled = !mio);
-  pintarEnergia();
+  document.getElementById("w-cambiar").disabled = !mio || vivosDe(wj.pj, yo).length < 2;
 }
 
 /* ---- Mandos: botones, teclado y tirachinas ---- */
@@ -1621,19 +1688,27 @@ function pintarHudW(){
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, soltar));
 });
 document.getElementById("w-saltar").addEventListener("pointerdown", e => { e.preventDefault(); wTeclas.saltar = true; });
+document.getElementById("w-cambiar").addEventListener("click", siguientePersonaje);
+setInterval(() => { if (!miTurnoW()) { wTeclas.izq = wTeclas.der = false; } }, 200);
 document.addEventListener("keydown", e => {
   if (!document.getElementById("p-worms").classList.contains("activa")) return;
   if (e.key === "ArrowLeft") wTeclas.izq = true;
   else if (e.key === "ArrowRight") wTeclas.der = true;
   else if (e.key === "ArrowUp" || e.key === " ") { wTeclas.saltar = true; e.preventDefault(); }
+  else if (e.key === "Tab") { siguientePersonaje(); e.preventDefault(); }
 });
 document.addEventListener("keyup", e => { if (e.key === "ArrowLeft") wTeclas.izq = false; if (e.key === "ArrowRight") wTeclas.der = false; });
 
 function puntoLienzo(e){ const r = wCanvas.getBoundingClientRect(); return { x:(e.clientX - r.left) * MW / r.width, y:(e.clientY - r.top) * MH / r.height }; }
 wCanvas.addEventListener("pointerdown", e => {
-  if (!moviendomeYo()) return;
-  e.preventDefault(); wCanvas.setPointerCapture(e.pointerId);
-  const p = puntoLienzo(e); wTiro = { x0:p.x, y0:p.y, ang:45, fu:0 };
+  if (!miTurnoW()) return;
+  e.preventDefault();
+  const p = puntoLienzo(e);
+  /* Tocar a uno de tus personajes lo elige */
+  const tocado = Object.entries(wj.pj).find(([id, c]) => c.e === yo && !c.muerto && id !== wSel && Math.abs(c.x - p.x) < 18 && p.y > c.y - 44 && p.y < c.y + 6);
+  if (tocado) { seleccionar(tocado[0]); return; }
+  wCanvas.setPointerCapture(e.pointerId);
+  wTiro = { x0:p.x, y0:p.y, ang:45, fu:0 };
 });
 wCanvas.addEventListener("pointermove", e => {
   if (!wTiro) return;
@@ -1644,7 +1719,7 @@ wCanvas.addEventListener("pointermove", e => {
 wCanvas.addEventListener("pointerup", () => {
   if (!wTiro) return;
   const t = wTiro; wTiro = null;
-  if (t.fu < 8 || !moviendomeYo()) return;
+  if (t.fu < 8 || !miTurnoW() || !wSel) return;
   dispararNieve(t.ang, t.fu);
 });
 wCanvas.addEventListener("pointercancel", () => wTiro = null);
@@ -1652,7 +1727,7 @@ wCanvas.addEventListener("pointercancel", () => wTiro = null);
 async function dispararNieve(ang, fu){
   vaciarEnvio(); wTeclas.izq = wTeclas.der = false;
   const m = mascaraMapa(wj.crateres);
-  const nuevo = simularDisparo(wj, m, yo, ang, fu);
+  const nuevo = simularDisparo(wj, m, wSel, ang, fu);
   recibirW(normalizarW(JSON.parse(JSON.stringify(nuevo))));
   try { await escribir("worms/juego", nuevo); }
   catch(e) { const el = document.getElementById("w-error"); el.textContent = "El disparo no se ha podido enviar."; el.classList.add("ver"); }
@@ -1660,16 +1735,22 @@ async function dispararNieve(ang, fu){
 
 async function nuevaBatalla(){
   const m = mascaraMapa([]);
-  const sitios = SALIDAS.map(([x, y]) => ({ x, y: sueloBajo(m, x, y) - 1 })).filter(s => s.y < AGUA - 10);
-  let a, b;
-  do { a = sitios[Math.floor(Math.random() * sitios.length)]; b = sitios[Math.floor(Math.random() * sitios.length)]; } while (Math.abs(a.x - b.x) < 330);
-  if (Math.random() < .5) [a, b] = [b, a];
-  const libres = sitios.filter(s => s !== a && s !== b).sort(() => Math.random() - .5).slice(0, 5);
-  const objetos = libres.map((s, i) => ({ x:s.x, y:s.y - 2, t: i === 0 ? "chocolate" : OBJETOS[Math.floor(Math.random() * 3)], c:false }));
+  const sitios = SALIDAS.map(([x, y]) => ({ x, y: sitioDePie(m, x, y) }))
+    .filter(s => s.y < AGUA - 10 && !solido(m, s.x, s.y - 34) && !solido(m, s.x - 8, s.y - 20) && !solido(m, s.x + 8, s.y - 20));
+  const mezcla = [...sitios].sort(() => Math.random() - .5);
+  const elegidos = [];
+  for (const s of mezcla) { if (elegidos.every(o => Math.hypot(o.x - s.x, o.y - s.y) > 60)) elegidos.push(s); if (elegidos.length === 6) break; }
+  const pj = {};
+  ["nestor", "carla"].forEach((e, k) => EQUIPOS[e].miembros.forEach((n, i) => {
+    const s = elegidos[i * 2 + k];
+    pj[`${e[0]}${i + 1}`] = { e, n, x:s.x, y:s.y, hp:100, mira: s.x < MW / 2 ? 1 : -1 };
+  }));
+  const libres = mezcla.filter(s => !elegidos.includes(s)).slice(0, 6);
+  const objetos = libres.map((s, i) => ({ x:s.x, y:s.y - 2, t: i < 2 ? "chocolate" : ["gigante", "regalo", "carambano"][Math.floor(Math.random() * 3)], c:false }));
   const empieza = wj && wj.ganador && wj.ganador !== "empate" ? otro(wj.ganador) : (wj ? otro(wj.turno || "carla") : "nestor");
-  const juego = { id:"w" + Date.now(), n:0, turno:empieza, viento:Math.round((Math.random() * 2 - 1) * 10) / 10, crateres:[{ x:-100, y:-100, r:1 }], ganador:"-", objetos,
-    pj:{ nestor:{ x:a.x, y:a.y, hp:100, arma:"bola", mira:1 }, carla:{ x:b.x, y:b.y, hp:100, arma:"bola", mira:-1 } } };
-  try { wAnim = null; await escribir("worms/juego", juego); recargarW(); } catch(e) {}
+  const juego = { id:"w" + Date.now(), n:0, turno:empieza, viento:Math.round((Math.random() * 2 - 1) * 10) / 10, crateres:[{ x:-100, y:-100, r:1 }],
+    ganador:"-", activo:"-", objetos, pj, armas:{ nestor:"bola", carla:"bola" }, ultimo:{ nestor:"n3", carla:"c3" } };
+  try { wAnim = null; wSel = null; await escribir("worms/juego", juego); recargarW(); } catch(e) {}
 }
 document.getElementById("w-empezar").addEventListener("click", nuevaBatalla);
 document.getElementById("w-revancha").addEventListener("click", nuevaBatalla);
@@ -1687,7 +1768,7 @@ wReiniciar.addEventListener("click", () => {
 
 function abrirWorms(){
   ir("p-worms");
-  wj = null; wAnim = null; wMascaraId = null; recargarW();
+  wj = null; wAnim = null; wMascaraId = null; wSel = null; recargarW();
   if ("EventSource" in window) {
     wFuente = new EventSource(`${BASE}/worms/juego.json`);
     wFuente.addEventListener("put", recargarW);
