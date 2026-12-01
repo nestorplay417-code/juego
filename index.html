@@ -31,6 +31,7 @@
   color-scheme: dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{
   background:var(--abeto-oscuro);
@@ -115,6 +116,79 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 .casilla.gana{background:var(--oro)!important;animation:late .8s ease-in-out infinite alternate}
 @keyframes late{to{transform:scale(1.05)}}
 
+.zona{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.zona[hidden]{display:none}
+.marco-bandera{width:min(100%,340px);aspect-ratio:3/2;background:var(--crema);border-radius:14px;padding:10px;display:grid;place-items:center;
+  box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.marco-bandera img{max-width:100%;max-height:100%;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.opcion{border:none;border-radius:12px;background:var(--crema);color:var(--tinta);font-weight:800;font-size:.95rem;
+  padding:14px 8px;min-height:58px;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+.opcion:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.opcion:disabled{cursor:default;opacity:.65}
+.opcion.bien{background:#2f9e5b;color:#fff;opacity:1}
+.opcion.mal{background:var(--acebo);color:#fff;opacity:1}
+.opcion.mal-otro{background:var(--acebo-oscuro);color:#fff;opacity:.85}
+.letra{font-family:var(--display);font-size:4.2rem;line-height:1;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:var(--acebo);color:var(--crema);box-shadow:0 5px 0 var(--acebo-oscuro)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1px solid rgba(246,238,221,.35);background:transparent;color:var(--crema);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+.chip.on{background:var(--crema);color:var(--acebo-oscuro);border-color:var(--crema)}
+.anadir{display:flex;gap:8px;width:100%}
+.anadir input,.campo input{flex:1;min-width:0;border:none;border-radius:10px;padding:12px;font:600 1rem var(--cuerpo);background:var(--crema);color:var(--tinta)}
+.anadir input:focus-visible,.campo input:focus-visible{outline:3px solid var(--oro)}
+.campos{display:grid;gap:10px;width:100%}
+.campo{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:10px;text-align:left;font-weight:700}
+.boton.stop{font-size:1.2rem;padding:14px 34px}
+.boton:disabled{opacity:.45;cursor:default}
+.tabla-stop{width:100%;display:grid;gap:6px;text-align:left}
+.tabla-stop .fila{display:grid;grid-template-columns:30% 1fr 1fr;gap:6px;align-items:center}
+.tabla-stop .cab,.tabla-stop .tot{font-weight:800;font-size:.85rem;color:var(--oro)}
+.tabla-stop .tot{font-size:1rem;border-top:1px solid rgba(246,238,221,.25);padding-top:8px}
+.tabla-stop .cat{font-size:.85rem;font-weight:700;opacity:.85}
+.tabla-stop .pal{border:none;border-radius:8px;padding:9px 8px;font:700 .9rem var(--cuerpo);text-align:left;overflow-wrap:anywhere}
+.tabla-stop .pal.si{background:rgba(47,158,91,.25);color:#c9f2d8}
+.tabla-stop .pal.no{background:rgba(200,16,46,.25);color:#ffd0d7;text-decoration:line-through}
+.tabla-stop .juzgar{cursor:pointer;outline:1px dashed rgba(246,238,221,.5)}
+body.ancho main{max-width:980px}
+#w-lienzo{width:100%;height:auto;aspect-ratio:900/560;border-radius:14px;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.3);background:#0b2233}
+.w-info{display:flex;justify-content:space-between;width:100%;font-weight:800;font-size:.95rem;gap:10px;flex-wrap:wrap}
+.w-controles{display:grid;gap:10px;width:100%}
+.armas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.arma{border:1px solid rgba(246,238,221,.3);background:rgba(246,238,221,.08);color:var(--crema);border-radius:10px;padding:8px 4px;font-weight:700;font-size:.78rem;display:grid;gap:2px;justify-items:center}
+.arma.on{background:var(--crema);color:var(--acebo-oscuro)}
+.arma:disabled{opacity:.35}
+.arma .n{font-size:.75rem;opacity:.8}
+.deslizador{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:8px;font-weight:700;font-size:.9rem;text-align:left}
+.deslizador input{width:100%;accent-color:var(--oro)}
+.w-fila{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.w-fila .boton.sec{font-size:1.1rem;padding:10px 18px;touch-action:none;user-select:none}
+@media (min-width:700px){ .armas{grid-template-columns:repeat(4,auto);justify-content:center} }
+.ftablero{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:3px;width:min(100%,380px);aspect-ratio:1;background:#0c3a56;padding:6px;border-radius:12px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.ftablero.mini{width:min(70%,260px);gap:2px;padding:4px}
+.ftablero.mini .fcelda{font-size:.6rem;border-radius:2px}
+.fcelda{min-width:0;min-height:0;overflow:hidden}
+.fcelda{border:none;border-radius:4px;background:#1f6fa0;color:#fff;font-weight:800;font-size:clamp(.7rem,3.5vw,1rem);padding:0;display:grid;place-items:center}
+.fcelda:not(:disabled):hover{background:#2c86bd}
+.fcelda:disabled{cursor:default}
+.fcelda.barco{background:#cfd8dc}
+.fcelda.agua{background:#164f73;color:#9cc7e3}
+.fcelda.tocado{background:#e67e22}
+.fcelda.hundido{background:var(--acebo);color:#fff}
+.fcelda.ultimo{outline:2px solid var(--oro);outline-offset:-2px}
+.duelo{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;width:100%;align-items:start}
+.drejilla{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.drejilla.peque{gap:3px}
+.dcasilla{aspect-ratio:1;border-radius:6px;border:2px solid rgba(246,238,221,.25);display:grid;place-items:center;font-weight:800;font-size:clamp(1rem,5vw,1.5rem);text-transform:uppercase}
+.drejilla.peque .dcasilla{font-size:clamp(.6rem,3vw,.95rem);border-radius:4px}
+.dcasilla.llena{border-color:rgba(246,238,221,.6)}
+.dcasilla.verde,.tecla.verde{background:#2f9e5b;border-color:#2f9e5b;color:#fff}
+.dcasilla.amarillo,.tecla.amarillo{background:#d9a93b;border-color:#d9a93b;color:#fff}
+.dcasilla.gris,.tecla.gris{background:#3d4f49;border-color:#3d4f49;color:#c9d1ce}
+.teclado{display:grid;gap:6px;width:100%}
+.fila-teclas{display:flex;gap:4px;justify-content:center}
+.tecla{flex:1;max-width:44px;border:none;border-radius:6px;background:var(--crema);color:var(--tinta);font-weight:800;font-size:.95rem;padding:14px 0}
+.tecla.ancha{max-width:70px;flex:1.6;font-size:.8rem}
 .acciones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .boton{border:none;border-radius:999px;padding:12px 24px;font-weight:800;font-size:.98rem;background:var(--acebo);color:var(--crema);
   box-shadow:0 4px 0 var(--acebo-oscuro)}
@@ -150,7 +224,26 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
       <span class="ico">⭐</span>
       <span><strong>4 en raya</strong><span>Tablero de 7×6 con fichas que caen, o un 3 en raya rápido. Cada uno desde su móvil.</span></span>
     </button>
-    <p class="sub" style="font-size:.85rem;opacity:.6">Pronto habrá más juegos 🎁</p>
+    <button class="tarjeta-juego" id="ir-banderas">
+      <span class="ico">🌍</span>
+      <span><strong>Adivina la bandera</strong><span>10 banderas, 4 opciones. El primero que acierta se lleva el punto.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-worms">
+      <span class="ico">☃️</span>
+      <span><strong>Batalla de nieve</strong><span>Muñecos de nieve, terreno que se rompe, viento y armas. Por turnos.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-flota">
+      <span class="ico">🚢</span>
+      <span><strong>Hundir la flota</strong><span>Coloca tus barcos y dispara por turnos. Si tocas, sigues.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-wordle">
+      <span class="ico">🔤</span>
+      <span><strong>Duelo de palabras</strong><span>La misma palabra secreta para los dos. Gana quien la saque en menos intentos.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-stop">
+      <span class="ico">✋</span>
+      <span><strong>STOP</strong><span>Una letra y las categorías que elijan. El que más palabras válidas tenga, gana.</span></span>
+    </button>
     <button class="enlace" id="cambiar">No soy <span id="yo-nombre"></span>, cambiar jugador</button>
   </section>
 
@@ -158,7 +251,7 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
   <section class="pantalla" id="p-tres">
     <div class="barra">
       <button class="volver" id="volver">← Juegos</button>
-      <div class="presencia"><span class="punto" id="punto"></span><span id="presencia-txt"></span></div>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
     </div>
     <h2 id="titulo-juego">4 en raya</h2>
     <div class="regla" id="regla"></div>
@@ -175,6 +268,190 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
       <button class="boton sec" id="nueva3" hidden>Un 3 en raya rápido</button>
     </div>
     <button class="boton sec" id="reiniciar">Poner el marcador a cero</button>
+  </section>
+
+  <!-- 4. Adivina la bandera -->
+  <section class="pantalla" id="p-banderas">
+    <div class="barra">
+      <button class="volver" id="volver-b">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Adivina la bandera</h2>
+    <div class="marcador">
+      <div class="lado">⭐ Néstor <span class="num" id="b-pn">0</span></div>
+      <div class="vs">vs</div>
+      <div class="lado"><span class="num" id="b-pc">0</span> Carla 🎄</div>
+    </div>
+    <div class="regla" id="b-vic"></div>
+
+    <div id="b-inicio" class="zona" hidden>
+      <p class="sub">Salen 10 banderas. Los dos ven la misma a la vez y el primero que acierta se lleva el punto. Si fallas, esa bandera ya no la puedes contestar.</p>
+      <button class="boton" id="b-nueva">Empezar partida</button>
+    </div>
+    <div id="b-espera" class="zona" hidden>
+      <p class="sub">Cuando los dos estén listos, empieza la partida.</p>
+      <button class="boton" id="b-listo">¡Estoy listo!</button>
+      <div class="estado" id="b-espera-txt"></div>
+    </div>
+    <div id="b-juego" class="zona" hidden>
+      <div class="regla" id="b-ronda"></div>
+      <div class="marco-bandera"><img id="b-img" alt="Bandera a adivinar"></div>
+      <div class="estado" id="b-msg"></div>
+      <div class="opciones" id="b-ops"></div>
+    </div>
+    <div id="b-fin" class="zona" hidden>
+      <div class="estado mio" id="b-fin-txt"></div>
+      <button class="boton" id="b-otra">Otra partida</button>
+    </div>
+    <div class="error" id="b-error"></div>
+  </section>
+
+  <!-- 5. STOP -->
+  <section class="pantalla" id="p-stop">
+    <div class="barra">
+      <button class="volver" id="volver-s">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>STOP</h2>
+    <div class="letra" id="s-letra" aria-label="Letra de la ronda">?</div>
+    <div class="regla" id="s-tot"></div>
+
+    <div id="s-elegir" class="zona" hidden>
+      <p class="sub">Toca las categorías que quieres para esta ronda o añade otras.</p>
+      <div class="chips" id="s-chips"></div>
+      <form class="anadir" id="s-anadir">
+        <input type="text" id="s-nueva-cat" placeholder="Otra categoría…" autocomplete="off" aria-label="Nueva categoría">
+        <button class="boton sec" type="submit">Añadir</button>
+      </form>
+      <div class="regla" id="s-cuantas"></div>
+      <button class="boton" id="s-empezar">Sacar letra y empezar</button>
+    </div>
+
+    <div id="s-espera" class="zona" hidden>
+      <p class="sub">La letra sale cuando los dos estén listos.</p>
+      <div class="regla" id="s-lista-cats"></div>
+      <button class="boton" id="s-listo">¡Estoy listo!</button>
+      <div class="estado" id="s-espera-txt"></div>
+    </div>
+
+    <div id="s-jugando" class="zona" hidden>
+      <div class="campos" id="s-campos"></div>
+      <div class="regla" id="s-faltan"></div>
+      <button class="boton stop" id="s-stop" disabled>✋ ¡STOP!</button>
+    </div>
+
+    <div id="s-revision" class="zona" hidden>
+      <div class="estado mio" id="s-stop-txt"></div>
+      <p class="sub">Revisa las palabras de la otra persona: toca una para marcarla como que vale ✓ o que no vale ✗.</p>
+      <div class="tabla-stop" id="s-tabla"></div>
+      <button class="boton" id="s-ok">Ya lo he revisado</button>
+    </div>
+
+    <div id="s-fin" class="zona" hidden>
+      <div class="estado mio" id="s-fin-txt"></div>
+      <div class="tabla-stop" id="s-tabla-fin"></div>
+      <button class="boton" id="s-otra">Otra ronda</button>
+    </div>
+    <div class="error" id="s-error"></div>
+  </section>
+
+  <!-- 6. Batalla de nieve -->
+  <section class="pantalla" id="p-worms">
+    <div class="barra">
+      <button class="volver" id="volver-w">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Batalla de nieve</h2>
+    <div class="regla" id="w-vic"></div>
+    <div id="w-inicio" class="zona" hidden>
+      <p class="sub">Un muñeco de nieve cada uno. Por turnos: te mueves, apuntas y disparas. Gana quien deje al otro sin vida o lo tire al agua.</p>
+      <button class="boton" id="w-empezar">Empezar batalla</button>
+    </div>
+    <div id="w-juego" class="zona" hidden>
+      <div class="estado" id="w-estado"></div>
+      <canvas id="w-lienzo" aria-label="Campo de batalla"></canvas>
+      <div class="w-info"><span id="w-viento"></span><span class="regla">Gira el móvil para verlo más grande</span></div>
+      <div id="w-controles" class="w-controles">
+        <div class="armas">
+          <button class="arma" data-arma="bola">⚪ Bola <span class="n">∞</span></button>
+          <button class="arma" data-arma="gigante">☃️ Bolazo <span class="n">2</span></button>
+          <button class="arma" data-arma="regalo">🎁 Regalo bomba <span class="n">2</span></button>
+          <button class="arma" data-arma="carambano">🧊 Carámbanos <span class="n">1</span></button>
+        </div>
+        <label class="deslizador">Ángulo <input type="range" id="w-angulo" min="0" max="180" value="45"> <b id="w-ang-txt">45°</b></label>
+        <label class="deslizador">Fuerza <input type="range" id="w-fuerza" min="10" max="100" value="60"> <b id="w-fu-txt">60</b></label>
+        <div class="w-fila">
+          <button class="boton sec" id="w-izq" aria-label="Moverse a la izquierda">◀</button>
+          <span class="regla" id="w-pasos"></span>
+          <button class="boton sec" id="w-der" aria-label="Moverse a la derecha">▶</button>
+          <button class="boton" id="w-disparar">💥 ¡Disparar!</button>
+        </div>
+        <p class="regla">También puedes apuntar arrastrando el dedo por el mapa.</p>
+      </div>
+      <button class="boton" id="w-revancha" hidden>Revancha</button>
+    </div>
+    <div class="error" id="w-error"></div>
+  </section>
+
+  <!-- 7. Hundir la flota -->
+  <section class="pantalla" id="p-flota">
+    <div class="barra">
+      <button class="volver" id="volver-f">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Hundir la flota</h2>
+    <div class="regla" id="f-vic"></div>
+    <div class="estado" id="f-estado" role="status" aria-live="polite"></div>
+    <div id="f-inicio" class="zona" hidden>
+      <p class="sub">Cada uno tiene 5 barcos escondidos. Por turnos se dispara a una casilla del mar del otro. Si tocas un barco, vuelves a disparar.</p>
+      <button class="boton" id="f-empezar">Empezar partida</button>
+    </div>
+    <div id="f-colocar" class="zona" hidden>
+      <p class="sub">Así quedan tus barcos. Si no te gusta, pide otra colocación.</p>
+      <div class="ftablero" id="f-colocacion"></div>
+      <div class="acciones">
+        <button class="boton sec" id="f-azar">🔀 Otra colocación</button>
+        <button class="boton" id="f-listo">¡Estoy listo!</button>
+      </div>
+    </div>
+    <div id="f-jugar" class="zona" hidden>
+      <div class="regla">Su mar: toca una casilla para disparar</div>
+      <div class="ftablero" id="f-suyo"></div>
+      <div class="regla" id="f-quedan"></div>
+      <div class="regla">Tu mar</div>
+      <div class="ftablero mini" id="f-mio"></div>
+      <button class="boton" id="f-revancha" hidden>Revancha</button>
+    </div>
+    <div class="error" id="f-error"></div>
+  </section>
+
+  <!-- 8. Duelo de palabras (tipo Wordle) -->
+  <section class="pantalla" id="p-wordle">
+    <div class="barra">
+      <button class="volver" id="volver-d">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Duelo de palabras</h2>
+    <div class="regla" id="d-vic"></div>
+    <div class="estado" id="d-estado" role="status" aria-live="polite"></div>
+    <div id="d-inicio" class="zona" hidden>
+      <p class="sub">Una palabra secreta de 5 letras, la misma para los dos, y 6 intentos. Verde: letra en su sitio. Amarillo: está, pero en otro sitio. Gana quien la saque en menos intentos.</p>
+      <button class="boton" id="d-empezar">Empezar duelo</button>
+    </div>
+    <div id="d-espera" class="zona" hidden>
+      <p class="sub">La palabra se esconde cuando los dos estén listos.</p>
+      <button class="boton" id="d-listo">¡Estoy listo!</button>
+    </div>
+    <div id="d-juego" class="zona" hidden>
+      <div class="duelo">
+        <div><div class="regla" id="d-yo-tit"></div><div class="drejilla" id="d-mia"></div></div>
+        <div><div class="regla" id="d-el-tit"></div><div class="drejilla peque" id="d-suya"></div></div>
+      </div>
+      <div class="regla" id="d-aviso" aria-live="polite"></div>
+      <div class="teclado" id="d-teclado"></div>
+      <button class="boton" id="d-revancha" hidden>Otra palabra</button>
+    </div>
+    <div class="error" id="d-error"></div>
   </section>
 
 </main>
@@ -205,6 +482,7 @@ try { yo = localStorage.getItem("salita-jugador"); } catch(e) {}
 /* ---------- Pantallas ---------- */
 function ir(id){
   document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+  document.body.classList.toggle("ancho", id === "p-worms");
   window.scrollTo(0, 0);
 }
 function abrirMenu(){
@@ -384,9 +662,15 @@ async function mirarPresencia(){
   const quien = otro(yo);
   let on = false;
   try { const t = await leer(`presencia/${quien}`); on = typeof t === "number" && Math.abs(Date.now() - t) < 60000; } catch(e) {}
-  document.getElementById("punto").classList.toggle("on", on);
-  document.getElementById("presencia-txt").textContent = on ? `${JUG[quien].nombre} está en la salita` : `${JUG[quien].nombre} no está ahora`;
+  document.querySelectorAll(".punto").forEach(p => p.classList.toggle("on", on));
+  document.querySelectorAll(".presencia-txt").forEach(p => p.textContent = on ? `${JUG[quien].nombre} está en la salita` : `${JUG[quien].nombre} no está ahora`);
 }
+function empezarPresencia(){
+  marcarPresencia(); mirarPresencia();
+  clearInterval(latido);
+  latido = setInterval(() => { marcarPresencia(); mirarPresencia(); }, 20000);
+}
+function pararPresencia(){ clearInterval(latido); }
 
 function abrirTres(){
   ir("p-tres");
@@ -399,16 +683,1242 @@ function abrirTres(){
   }
   /* Por si acaso, también se mira cada pocos segundos */
   vigia = setInterval(recargar, 8000);
-  marcarPresencia(); mirarPresencia();
-  latido = setInterval(() => { marcarPresencia(); mirarPresencia(); }, 20000);
+  empezarPresencia();
 }
 function cerrarTres(){
   if (fuente) { fuente.close(); fuente = null; }
-  clearInterval(vigia); clearInterval(latido);
+  clearInterval(vigia); pararPresencia();
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && document.getElementById("p-tres").classList.contains("activa")) { recargar(); marcarPresencia(); mirarPresencia(); }
+  if (document.visibilityState !== "visible") return;
+  if (document.getElementById("p-tres").classList.contains("activa")) { recargar(); marcarPresencia(); mirarPresencia(); }
+  if (document.getElementById("p-banderas").classList.contains("activa")) { recargarBanderas(); marcarPresencia(); mirarPresencia(); }
+  if (document.getElementById("p-stop").classList.contains("activa")) { recargarStop(); marcarPresencia(); mirarPresencia(); }
+  if (document.getElementById("p-worms").classList.contains("activa")) { recargarW(); marcarPresencia(); mirarPresencia(); }
+  if (document.getElementById("p-flota").classList.contains("activa")) { recargarF(); marcarPresencia(); mirarPresencia(); }
+  if (document.getElementById("p-wordle").classList.contains("activa")) { recargarD(); marcarPresencia(); mirarPresencia(); }
 });
+
+
+/* =========================================================
+   ADIVINA LA BANDERA
+   Los dos ven la misma bandera; el primero que acierta se lleva el punto.
+   Si uno falla, ya no puede contestar en esa bandera.
+   Los países no se repiten: se apuntan los ya salidos y solo se vuelven a usar cuando se acaban todos.
+   ========================================================= */
+const PAISES = Object.fromEntries("af:Afganistán|al:Albania|de:Alemania|ad:Andorra|ao:Angola|ag:Antigua y Barbuda|sa:Arabia Saudita|dz:Argelia|ar:Argentina|am:Armenia|au:Australia|at:Austria|az:Azerbaiyán|bs:Bahamas|bd:Bangladés|bb:Barbados|bh:Baréin|be:Bélgica|bz:Belice|bj:Benín|by:Bielorrusia|mm:Birmania|bo:Bolivia|ba:Bosnia y Herzegovina|bw:Botsuana|br:Brasil|bn:Brunéi|bg:Bulgaria|bf:Burkina Faso|bi:Burundi|bt:Bután|cv:Cabo Verde|kh:Camboya|cm:Camerún|ca:Canadá|qa:Catar|td:Chad|cl:Chile|cn:China|cy:Chipre|va:Ciudad del Vaticano|co:Colombia|km:Comoras|kp:Corea del Norte|kr:Corea del Sur|ci:Costa de Marfil|cr:Costa Rica|hr:Croacia|cu:Cuba|dk:Dinamarca|dm:Dominica|ec:Ecuador|eg:Egipto|sv:El Salvador|ae:Emiratos Árabes Unidos|er:Eritrea|sk:Eslovaquia|si:Eslovenia|es:España|us:Estados Unidos|ee:Estonia|sz:Esuatini|et:Etiopía|ph:Filipinas|fi:Finlandia|fj:Fiyi|fr:Francia|ga:Gabón|gm:Gambia|ge:Georgia|gh:Ghana|gd:Granada|gr:Grecia|gt:Guatemala|gn:Guinea|gq:Guinea Ecuatorial|gw:Guinea-Bisáu|gy:Guyana|ht:Haití|hn:Honduras|hu:Hungría|in:India|id:Indonesia|iq:Irak|ir:Irán|ie:Irlanda|is:Islandia|mh:Islas Marshall|sb:Islas Salomón|il:Israel|it:Italia|jm:Jamaica|jp:Japón|jo:Jordania|kz:Kazajistán|ke:Kenia|kg:Kirguistán|ki:Kiribati|kw:Kuwait|la:Laos|ls:Lesoto|lv:Letonia|lb:Líbano|lr:Liberia|ly:Libia|li:Liechtenstein|lt:Lituania|lu:Luxemburgo|mk:Macedonia del Norte|mg:Madagascar|my:Malasia|mw:Malaui|mv:Maldivas|ml:Malí|mt:Malta|ma:Marruecos|mu:Mauricio|mr:Mauritania|mx:México|fm:Micronesia|md:Moldavia|mc:Mónaco|mn:Mongolia|me:Montenegro|mz:Mozambique|na:Namibia|nr:Nauru|np:Nepal|ni:Nicaragua|ne:Níger|ng:Nigeria|no:Noruega|nz:Nueva Zelanda|om:Omán|nl:Países Bajos|pk:Pakistán|pw:Palaos|pa:Panamá|pg:Papúa Nueva Guinea|py:Paraguay|pe:Perú|pl:Polonia|pt:Portugal|gb:Reino Unido|cf:República Centroafricana|cz:República Checa|cg:República del Congo|cd:República Democrática del Congo|do:República Dominicana|rw:Ruanda|ro:Rumania|ru:Rusia|ws:Samoa|kn:San Cristóbal y Nieves|sm:San Marino|vc:San Vicente y las Granadinas|lc:Santa Lucía|st:Santo Tomé y Príncipe|sn:Senegal|rs:Serbia|sc:Seychelles|sl:Sierra Leona|sg:Singapur|sy:Siria|so:Somalia|lk:Sri Lanka|za:Sudáfrica|sd:Sudán|ss:Sudán del Sur|se:Suecia|ch:Suiza|sr:Surinam|th:Tailandia|tz:Tanzania|tj:Tayikistán|tl:Timor Oriental|tg:Togo|to:Tonga|tt:Trinidad y Tobago|tn:Túnez|tm:Turkmenistán|tr:Turquía|tv:Tuvalu|ua:Ucrania|ug:Uganda|uy:Uruguay|uz:Uzbekistán|vu:Vanuatu|ve:Venezuela|vn:Vietnam|ye:Yemen|dj:Yibuti|zm:Zambia|zw:Zimbabue"
+  .split("|").map(x => x.split(":")));
+const CODIGOS = Object.keys(PAISES);
+const RONDAS = 10;
+const urlBandera = c => `https://flagcdn.com/w320/${c}.png`;
+const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let ban = null, fuenteB = null, vigiaB = null, avanceB = null;
+
+async function recargarBanderas(){
+  try {
+    ban = (await leer("banderas")) || {};
+    sinFalloB(); pintarBanderas();
+  } catch(e) { falloB("No se puede conectar. Revisa la conexión a internet."); }
+}
+function falloB(t){ const e = document.getElementById("b-error"); e.textContent = t; e.classList.add("ver"); }
+function sinFalloB(){ document.getElementById("b-error").classList.remove("ver"); }
+
+/* Quién ganó cada bandera: el que acertó antes según la hora del servidor */
+function resolver(j, r){
+  const p = j.partida.preguntas[r];
+  const rs = (j.respuestas && j.respuestas[r]) || {};
+  let gan = null, t = Infinity;
+  for (const quien of ["nestor", "carla"]) {
+    const a = rs[quien];
+    if (a && a.o === p.c && typeof a.t === "number" && a.t < t) { gan = quien; t = a.t; }
+  }
+  return { gan, rs, resuelta: !!gan || (!!rs.nestor && !!rs.carla) };
+}
+function puntos(j){
+  const p = { nestor:0, carla:0 };
+  if (!j || !j.partida) return p;
+  const hasta = Math.min(j.ronda, RONDAS - 1);
+  for (let r = 0; r <= hasta; r++) { const x = resolver(j, r); if (x.gan) p[x.gan]++; }
+  return p;
+}
+function victorias(){
+  const v = { nestor:0, carla:0 };
+  Object.values((ban && ban.historial) || {}).forEach(g => { if (v[g] !== undefined) v[g]++; });
+  return v;
+}
+
+async function nuevaPartidaBanderas(){
+  try {
+    let usadas = (await leer("banderas/usadas")) || {};
+    let libres = CODIGOS.filter(c => !usadas[c]);
+    if (libres.length < RONDAS) { usadas = {}; libres = [...CODIGOS]; await escribir("banderas/usadas", null); }
+    const elegidos = barajar(libres).slice(0, RONDAS);
+    const preguntas = elegidos.map(c => ({ c, o: barajar([c, ...barajar(CODIGOS.filter(x => x !== c)).slice(0, 3)]) }));
+    const id = "p" + Date.now();
+    await escribir("banderas/juego", { partida:{ id, preguntas }, ronda:-1 });
+    const nuevas = Object.fromEntries(elegidos.map(c => [c, true]));
+    await fetch(`${BASE}/banderas/usadas.json`, { method:"PATCH", body: JSON.stringify(nuevas) });
+  } catch(e) { falloB("No se ha podido crear la partida."); }
+}
+
+async function contestar(op){
+  const j = ban && ban.juego;
+  if (!j || j.ronda < 0 || j.ronda >= RONDAS) return;
+  const r = j.ronda, x = resolver(j, r);
+  if (x.resuelta || x.rs[yo]) return;
+  /* Se marca al momento en pantalla y se envía con la hora del servidor */
+  j.respuestas = j.respuestas || {};
+  j.respuestas[r] = { ...(j.respuestas[r] || {}), [yo]: { o:op, t:Date.now() + 1e12 } };
+  pintarBanderas();
+  try { await escribir(`banderas/juego/respuestas/${r}/${yo}`, { o:op, t:{ ".sv":"timestamp" } }); }
+  catch(e) { falloB("La respuesta no se ha podido enviar."); }
+}
+
+function pintarBanderas(){
+  const j = ban && ban.juego;
+  const zonas = ["b-inicio", "b-espera", "b-juego", "b-fin"];
+  const mostrar = id => zonas.forEach(z => document.getElementById(z).hidden = z !== id);
+  const v = victorias();
+  document.getElementById("b-vic").textContent = `Partidas ganadas: Néstor ${v.nestor} · Carla ${v.carla}`;
+  const p = puntos(j);
+  document.getElementById("b-pn").textContent = p.nestor;
+  document.getElementById("b-pc").textContent = p.carla;
+
+  if (!j || !j.partida) { mostrar("b-inicio"); return; }
+
+  /* Sala de espera: los dos tienen que estar listos */
+  if (j.ronda < 0) {
+    mostrar("b-espera");
+    const listos = j.listos || {};
+    const yoListo = listos[yo] === j.partida.id, elListo = listos[otro(yo)] === j.partida.id;
+    const btn = document.getElementById("b-listo");
+    btn.disabled = yoListo;
+    const a = yo === "carla" ? "a" : "o";
+    btn.textContent = yoListo ? `¡List${a}! ✓` : `¡Estoy list${a}!`;
+    document.getElementById("b-espera-txt").textContent = elListo
+      ? (otro(yo) === "carla" ? "Carla ya está lista" : "Néstor ya está listo")
+      : `Esperando a ${JUG[otro(yo)].nombre}…`;
+    if (yoListo && elListo) escribir("banderas/juego/ronda", 0).catch(() => {});
+    return;
+  }
+
+  /* Final de la partida */
+  if (j.ronda >= RONDAS) {
+    mostrar("b-fin");
+    const g = p.nestor > p.carla ? "nestor" : p.carla > p.nestor ? "carla" : "empate";
+    document.getElementById("b-fin-txt").textContent =
+      g === "empate" ? `¡Empate a ${p.nestor}! 🤝` : g === yo ? `¡Has ganado ${p[g]} a ${p[otro(g)]}! 🎉` : `Gana ${JUG[g].nombre} ${p[g]} a ${p[otro(g)]} ${JUG[g].ficha}`;
+    escribir(`banderas/historial/${j.partida.id}`, g).catch(() => {});
+    return;
+  }
+
+  /* Bandera en juego */
+  mostrar("b-juego");
+  const r = j.ronda, q = j.partida.preguntas[r], x = resolver(j, r);
+  document.getElementById("b-ronda").textContent = `Bandera ${r + 1} de ${RONDAS}`;
+  const img = document.getElementById("b-img");
+  if (img.dataset.c !== q.c) { img.src = urlBandera(q.c); img.dataset.c = q.c; }
+  const siguiente = j.partida.preguntas[r + 1];
+  if (siguiente) new Image().src = urlBandera(siguiente.c);
+
+  const mia = x.rs[yo], suya = x.rs[otro(yo)];
+  const ops = document.getElementById("b-ops");
+  ops.innerHTML = "";
+  q.o.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "opcion";
+    b.textContent = PAISES[c];
+    if (x.resuelta && c === q.c) b.classList.add("bien");
+    if (mia && mia.o === c && c !== q.c) b.classList.add("mal");
+    if (x.resuelta && suya && suya.o === c && c !== q.c) b.classList.add("mal-otro");
+    b.disabled = x.resuelta || !!mia;
+    b.addEventListener("click", () => contestar(c));
+    ops.appendChild(b);
+  });
+
+  const txt = document.getElementById("b-msg");
+  txt.className = "estado";
+  if (x.resuelta) {
+    if (x.gan === yo) { txt.textContent = "¡Punto para ti! 🎉"; txt.classList.add("mio"); }
+    else if (x.gan) txt.textContent = `Punto para ${JUG[x.gan].nombre} ${JUG[x.gan].ficha}`;
+    else txt.textContent = `Nadie acertó: era ${PAISES[q.c]}`;
+    /* Pasa sola a la siguiente bandera (los dos móviles escriben el mismo número, no pasa nada) */
+    if (avanceB !== r) {
+      avanceB = r;
+      setTimeout(() => { if (ban && ban.juego && ban.juego.ronda === r) escribir("banderas/juego/ronda", r + 1).catch(() => {}); }, 2500);
+    }
+  } else if (mia) txt.textContent = `¡Fallaste! A ver si ${JUG[otro(yo)].nombre} acierta…`;
+  else txt.textContent = "¿De qué país es?";
+}
+
+document.getElementById("b-nueva").addEventListener("click", nuevaPartidaBanderas);
+document.getElementById("b-otra").addEventListener("click", nuevaPartidaBanderas);
+document.getElementById("b-listo").addEventListener("click", async () => {
+  const j = ban && ban.juego;
+  if (!j || !j.partida) return;
+  try { await escribir(`banderas/juego/listos/${yo}`, j.partida.id); } catch(e) { falloB("No se ha podido avisar."); }
+});
+
+function abrirBanderas(){
+  ir("p-banderas");
+  ban = null; avanceB = null; recargarBanderas();
+  if ("EventSource" in window) {
+    fuenteB = new EventSource(`${BASE}/banderas/juego.json`);
+    fuenteB.addEventListener("put", recargarBanderas);
+    fuenteB.addEventListener("patch", recargarBanderas);
+  }
+  vigiaB = setInterval(recargarBanderas, 5000);
+  empezarPresencia();
+}
+function cerrarBanderas(){
+  if (fuenteB) { fuenteB.close(); fuenteB = null; }
+  clearInterval(vigiaB); pararPresencia();
+}
+document.getElementById("ir-banderas").addEventListener("click", abrirBanderas);
+document.getElementById("volver-b").addEventListener("click", () => { cerrarBanderas(); abrirMenu(); });
+
+
+/* =========================================================
+   STOP
+   Sale una letra y cada uno escribe una palabra por categoría.
+   Cuando alguien lo tiene todo, pulsa STOP y se acaba para los dos.
+   Luego cada uno revisa las palabras del otro y cada palabra válida suma 1 punto.
+   ========================================================= */
+const CATS_BASE = ["Nombre", "Apellido", "Animal", "Fruta o verdura", "Comida", "País", "Ciudad", "Color", "Cosa",
+  "Marca", "Profesión", "Película o serie", "Cantante o grupo", "Deporte", "Parte del cuerpo", "Cosa de Navidad 🎄"];
+const LETRAS = "ABCDEFGHIJLMNOPRSTUV".split("");
+const inicial = t => (t || "").trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().charAt(0);
+
+let st = null, fuenteS = null, vigiaS = null, borradorS = null, enviadoFinal = null;
+let elegidas = ["Nombre", "Animal", "Comida", "País", "Color", "Cosa de Navidad 🎄"];
+let extras = [];
+
+async function recargarStop(){
+  try { st = (await leer("stop")) || {}; sinFalloS(); pintarStop(); }
+  catch(e) { falloS("No se puede conectar. Revisa la conexión a internet."); }
+}
+function falloS(t){ const e = document.getElementById("s-error"); e.textContent = t; e.classList.add("ver"); }
+function sinFalloS(){ document.getElementById("s-error").classList.remove("ver"); }
+
+/* ---- Elegir categorías ---- */
+function pintarChips(){
+  const caja = document.getElementById("s-chips");
+  caja.innerHTML = "";
+  [...CATS_BASE, ...extras].forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip" + (elegidas.includes(c) ? " on" : "");
+    b.textContent = c;
+    b.setAttribute("aria-pressed", elegidas.includes(c));
+    b.addEventListener("click", () => {
+      elegidas = elegidas.includes(c) ? elegidas.filter(x => x !== c) : [...elegidas, c];
+      pintarChips();
+    });
+    caja.appendChild(b);
+  });
+  document.getElementById("s-cuantas").textContent = `${elegidas.length} categorías elegidas`;
+  document.getElementById("s-empezar").disabled = elegidas.length < 3;
+}
+document.getElementById("s-anadir").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = document.getElementById("s-nueva-cat");
+  const c = inp.value.trim();
+  if (c && ![...CATS_BASE, ...extras].includes(c)) { extras.push(c); elegidas.push(c); }
+  inp.value = "";
+  pintarChips();
+});
+
+async function empezarRonda(){
+  try {
+    let usadas = (await leer("stop/letras")) || {};
+    let libres = LETRAS.filter(l => !usadas[l]);
+    if (!libres.length) { await escribir("stop/letras", null); libres = [...LETRAS]; }
+    const letra = libres[Math.floor(Math.random() * libres.length)];
+    const id = "r" + Date.now();
+    await escribir("stop/juego", { id, letra, cats: elegidas, fase:"espera" });
+    await escribir(`stop/letras/${letra}`, true);
+    await escribir("stop/ultimas", { elegidas, extras: extras.length ? extras : ["-"] });
+  } catch(e) { falloS("No se ha podido empezar la ronda."); }
+}
+document.getElementById("s-empezar").addEventListener("click", empezarRonda);
+document.getElementById("s-otra").addEventListener("click", () => mostrarZonaS("s-elegir"));
+
+/* ---- Puntos ---- */
+function respuestas(j, quien){ return (j.resp && j.resp[quien]) || {}; }
+/* ¿Vale la palabra de "quien" en la categoría i? La decide el otro; si aún no ha dicho nada, vale si empieza por la letra */
+function vale(j, quien, i){
+  const palabra = respuestas(j, quien)[i];
+  if (!palabra || !palabra.trim()) return false;
+  const juez = (j.rev && j.rev[otro(quien)]) || {};
+  if (typeof juez[i] === "boolean") return juez[i];
+  return inicial(palabra) === j.letra;
+}
+function puntosStop(j, quien){ return j.cats.reduce((n, _, i) => n + (vale(j, quien, i) ? 1 : 0), 0); }
+
+/* ---- Pantalla ---- */
+const ZONAS_S = ["s-elegir", "s-espera", "s-jugando", "s-revision", "s-fin"];
+function mostrarZonaS(id){ ZONAS_S.forEach(z => document.getElementById(z).hidden = z !== id); }
+
+function pintarStop(){
+  const j = st && st.juego;
+  const tot = { nestor:0, carla:0 };
+  Object.values((st && st.historial) || {}).forEach(g => { if (tot[g] !== undefined) tot[g]++; });
+  document.getElementById("s-tot").textContent = `Rondas ganadas: Néstor ${tot.nestor} · Carla ${tot.carla}`;
+
+  const enElegir = !document.getElementById("s-elegir").hidden;
+  if (!j || !j.id || (j.fase === "fin" && enElegir)) {
+    if (st && st.ultimas && !pintarStop.recuperado) {
+      pintarStop.recuperado = true;
+      if (Array.isArray(st.ultimas.elegidas)) elegidas = st.ultimas.elegidas;
+      if (Array.isArray(st.ultimas.extras)) extras = st.ultimas.extras.filter(x => x !== "-");
+    }
+    mostrarZonaS("s-elegir"); pintarChips();
+    document.getElementById("s-letra").textContent = "?";
+    return;
+  }
+  document.getElementById("s-letra").textContent = j.fase === "espera" ? "?" : j.letra;
+
+  if (j.fase === "espera") {
+    mostrarZonaS("s-espera");
+    document.getElementById("s-lista-cats").textContent = j.cats.join(" · ");
+    const listos = j.listos || {};
+    const yoListo = listos[yo] === j.id, elListo = listos[otro(yo)] === j.id;
+    const a = yo === "carla" ? "a" : "o";
+    const btn = document.getElementById("s-listo");
+    btn.disabled = yoListo;
+    btn.textContent = yoListo ? `¡List${a}! ✓` : `¡Estoy list${a}!`;
+    document.getElementById("s-espera-txt").textContent = elListo
+      ? (otro(yo) === "carla" ? "Carla ya está lista" : "Néstor ya está listo")
+      : `Esperando a ${JUG[otro(yo)].nombre}…`;
+    if (yoListo && elListo) escribir("stop/juego/fase", "jugando").catch(() => {});
+    return;
+  }
+
+  if (j.fase === "jugando") {
+    mostrarZonaS("s-jugando");
+    montarCampos(j);
+    comprobarStop();
+    return;
+  }
+
+  /* Al pulsar STOP, cada uno manda lo que tenga escrito en ese momento */
+  if (enviadoFinal !== j.id && document.getElementById("s-campos").dataset.id === j.id) {
+    enviadoFinal = j.id; clearTimeout(borradorS);
+    escribir(`stop/juego/resp/${yo}`, leerCampos(j)).catch(() => {});
+  }
+
+  if (j.fase === "revision") {
+    mostrarZonaS("s-revision");
+    const quien = j.stopPor ? JUG[j.stopPor].nombre : "";
+    document.getElementById("s-stop-txt").textContent = j.stopPor === yo ? "¡Has dicho STOP! ✋" : `¡${quien} ha dicho STOP! ✋`;
+    pintarRevision(j);
+    const ok = j.ok || {};
+    const yoOk = ok[yo] === j.id, elOk = ok[otro(yo)] === j.id;
+    const b = document.getElementById("s-ok");
+    b.disabled = yoOk;
+    b.textContent = yoOk ? `Esperando a ${JUG[otro(yo)].nombre}…` : "Ya lo he revisado";
+    if (yoOk && elOk) escribir("stop/juego/fase", "fin").catch(() => {});
+    return;
+  }
+
+  if (j.fase === "fin") {
+    mostrarZonaS("s-fin");
+    const pn = puntosStop(j, "nestor"), pc = puntosStop(j, "carla");
+    const g = pn > pc ? "nestor" : pc > pn ? "carla" : "empate";
+    document.getElementById("s-fin-txt").textContent =
+      g === "empate" ? `¡Empate a ${pn}! 🤝` : g === yo ? `¡Has ganado ${puntosStop(j, g)} a ${puntosStop(j, otro(g))}! 🎉` : `Gana ${JUG[g].nombre} ${puntosStop(j, g)} a ${puntosStop(j, otro(g))} ${JUG[g].ficha}`;
+    pintarRevision(j, true);
+    document.getElementById("s-tabla-fin").innerHTML = document.getElementById("s-tabla").innerHTML;
+    escribir(`stop/historial/${j.id}`, g).catch(() => {});
+  }
+}
+
+/* Campos para escribir: se crean una vez por ronda para no perder lo que se está escribiendo */
+function montarCampos(j){
+  const caja = document.getElementById("s-campos");
+  if (caja.dataset.id === j.id) return;
+  caja.dataset.id = j.id;
+  caja.innerHTML = "";
+  const previas = respuestas(j, yo);
+  j.cats.forEach((c, i) => {
+    const fila = document.createElement("label");
+    fila.className = "campo";
+    fila.innerHTML = `<span>${c}</span>`;
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.id = `s-campo-${i}`; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.placeholder = `${j.letra}…`;
+    inp.value = previas[i] || "";
+    inp.addEventListener("input", () => {
+      comprobarStop();
+      clearTimeout(borradorS);
+      borradorS = setTimeout(() => escribir(`stop/juego/resp/${yo}`, leerCampos(j)).catch(() => {}), 600);
+    });
+    fila.appendChild(inp);
+    caja.appendChild(fila);
+  });
+}
+function leerCampos(j){
+  const r = {};
+  j.cats.forEach((_, i) => { const el = document.getElementById(`s-campo-${i}`); r[i] = el ? el.value.trim() : ""; });
+  return r;
+}
+function comprobarStop(){
+  const j = st && st.juego;
+  if (!j) return;
+  const vals = Object.values(leerCampos(j));
+  const llenos = vals.filter(v => v).length;
+  const b = document.getElementById("s-stop");
+  b.disabled = llenos < j.cats.length;
+  document.getElementById("s-faltan").textContent = llenos < j.cats.length ? `Te faltan ${j.cats.length - llenos} para poder decir STOP` : "¡Ya puedes decir STOP!";
+}
+document.getElementById("s-stop").addEventListener("click", async () => {
+  const j = st && st.juego;
+  if (!j || j.fase !== "jugando") return;
+  try {
+    await escribir(`stop/juego/resp/${yo}`, leerCampos(j));
+    await fetch(`${BASE}/stop/juego.json`, { method:"PATCH", body: JSON.stringify({ fase:"revision", stopPor:yo }) });
+  } catch(e) { falloS("No se ha podido enviar el STOP."); }
+});
+document.getElementById("s-listo").addEventListener("click", () => {
+  const j = st && st.juego; if (!j) return;
+  escribir(`stop/juego/listos/${yo}`, j.id).catch(() => falloS("No se ha podido avisar."));
+});
+document.getElementById("s-ok").addEventListener("click", () => {
+  const j = st && st.juego; if (!j) return;
+  escribir(`stop/juego/ok/${yo}`, j.id).catch(() => falloS("No se ha podido avisar."));
+});
+
+/* Tabla de revisión: tus palabras las juzga el otro y las suyas las juzgas tú */
+function pintarRevision(j, soloVer){
+  const tabla = document.getElementById("s-tabla");
+  const mias = respuestas(j, yo), suyas = respuestas(j, otro(yo));
+  let html = `<div class="fila cab"><span></span><span>Tú ${JUG[yo].ficha}</span><span>${JUG[otro(yo)].nombre} ${JUG[otro(yo)].ficha}</span></div>`;
+  j.cats.forEach((c, i) => {
+    const vm = vale(j, yo, i), vs = vale(j, otro(yo), i);
+    const pm = mias[i] ? mias[i] : "—", ps = suyas[i] ? suyas[i] : "—";
+    html += `<div class="fila"><span class="cat">${c}</span>
+      <span class="pal ${vm ? "si" : "no"}">${vm ? "✓" : "✗"} ${escapar(pm)}</span>
+      ${soloVer || !suyas[i]
+        ? `<span class="pal ${vs ? "si" : "no"}">${vs ? "✓" : "✗"} ${escapar(ps)}</span>`
+        : `<button class="pal juzgar ${vs ? "si" : "no"}" data-i="${i}" aria-label="Cambiar si vale ${escapar(ps)}">${vs ? "✓" : "✗"} ${escapar(ps)}</button>`}
+    </div>`;
+  });
+  html += `<div class="fila tot"><span>Puntos</span><span>${puntosStop(j, yo)}</span><span>${puntosStop(j, otro(yo))}</span></div>`;
+  tabla.innerHTML = html;
+  tabla.querySelectorAll(".juzgar").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.i;
+    const nuevo = !vale(j, otro(yo), i);
+    j.rev = j.rev || {}; j.rev[yo] = { ...(j.rev[yo] || {}), [i]: nuevo };
+    pintarRevision(j);
+    escribir(`stop/juego/rev/${yo}/${i}`, nuevo).catch(() => {});
+  }));
+}
+const escapar = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function abrirStop(){
+  ir("p-stop");
+  st = null; enviadoFinal = null; document.getElementById("s-campos").dataset.id = "";
+  recargarStop();
+  if ("EventSource" in window) {
+    fuenteS = new EventSource(`${BASE}/stop/juego.json`);
+    fuenteS.addEventListener("put", recargarStop);
+    fuenteS.addEventListener("patch", recargarStop);
+  }
+  vigiaS = setInterval(recargarStop, 5000);
+  empezarPresencia();
+}
+function cerrarStop(){
+  if (fuenteS) { fuenteS.close(); fuenteS = null; }
+  clearInterval(vigiaS); pararPresencia();
+}
+document.getElementById("ir-stop").addEventListener("click", abrirStop);
+document.getElementById("volver-s").addEventListener("click", () => { cerrarStop(); abrirMenu(); });
+
+
+/* =========================================================
+   BATALLA DE NIEVE (tipo Worms)
+   Un muñeco de nieve por jugador, por turnos: moverse, apuntar y disparar.
+   Quien dispara calcula el disparo entero (trayectoria, explosiones, daño) y lo guarda;
+   el otro móvil solo lo reproduce, así los dos ven exactamente lo mismo.
+   ========================================================= */
+const MW = 900, MH = 560, AGUA = 528;
+const ARMAS = {
+  bola:     { nombre:"Bola de nieve", ico:"⚪", r:28, dmg:34, viento:1,    peso:1,   usos:Infinity },
+  gigante:  { nombre:"Bolazo",        ico:"☃️", r:44, dmg:52, viento:.35,  peso:1.3, usos:2 },
+  regalo:   { nombre:"Regalo bomba",  ico:"🎁", r:38, dmg:44, viento:.6,   peso:1,   usos:2, rebota:true, mecha:150 },
+  carambano:{ nombre:"Carámbanos",    ico:"🧊", r:18, dmg:20, viento:.8,   peso:1,   usos:1, divide:true }
+};
+const PASOS_TURNO = 80;
+
+/* Generador de números con semilla: así el terreno sale igual en los dos móviles */
+function semillaRng(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function alturas(seed){
+  const rng = semillaRng(seed), paso = 75, puntos = [];
+  for (let i = 0; i <= Math.ceil(MW / paso) + 1; i++) puntos.push(230 + rng() * 210);
+  const fino = []; for (let i = 0; i <= Math.ceil(MW / 15) + 1; i++) fino.push((rng() - .5) * 18);
+  const h = new Float64Array(MW);
+  const suave = t => t * t * (3 - 2 * t);
+  for (let x = 0; x < MW; x++) {
+    const i = Math.floor(x / paso), t = suave((x % paso) / paso);
+    const j = Math.floor(x / 15), u = suave((x % 15) / 15);
+    h[x] = puntos[i] + (puntos[i + 1] - puntos[i]) * t + fino[j] + (fino[j + 1] - fino[j]) * u;
+    if (x < 34 || x > MW - 35) h[x] = MH + 10;           /* acantilados al agua en los bordes */
+  }
+  return h;
+}
+function mascaraNueva(seed, crateres){
+  const h = alturas(seed), m = new Uint8Array(MW * MH);
+  for (let x = 0; x < MW; x++) for (let y = Math.max(0, Math.round(h[x])); y < MH; y++) m[y * MW + x] = 1;
+  (crateres || []).forEach(c => cavar(m, c.x, c.y, c.r));
+  return m;
+}
+function cavar(m, cx, cy, r){
+  const r2 = r * r;
+  for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(MH - 1, Math.ceil(cy + r)); y++)
+    for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(MW - 1, Math.ceil(cx + r)); x++)
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= r2) m[y * MW + x] = 0;
+}
+const solido = (m, x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && x < MW && y >= 0 && y < MH && m[y * MW + x] === 1; };
+function superficie(m, x){ for (let y = 0; y < MH; y++) if (solido(m, x, y)) return y; return MH; }
+
+/* ---- Simulación de un disparo (solo en el móvil que dispara) ---- */
+function simularDisparo(j, m, quien, armaId, angulo, fuerza){
+  const pj = JSON.parse(JSON.stringify(j.pj));
+  Object.values(pj).forEach(c => { c.vx = 0; c.vy = 0; });
+  const a = ARMAS[armaId], viento = j.viento, frames = [], expl = [], nuevos = [];
+  const tirador = pj[quien];
+  const ang = angulo * Math.PI / 180, v = fuerza / 100 * 13.5;
+  let proy = [{ x:tirador.x + Math.cos(ang) * 16, y:tirador.y - 18 - Math.sin(ang) * 16, vx:Math.cos(ang) * v, vy:-Math.sin(ang) * v, tipo:armaId, arma:a, edad:0 }];
+  let f = 0;
+
+  function explotar(x, y, arma){
+    cavar(m, x, y, arma.r);
+    nuevos.push({ x:Math.round(x), y:Math.round(y), r:arma.r });
+    expl.push({ t:Math.floor(f / 2), x:Math.round(x), y:Math.round(y), r:arma.r });
+    for (const c of Object.values(pj)) {
+      if (c.muerto) continue;
+      const cx = c.x, cy = c.y - 14, d = Math.hypot(cx - x, cy - y), R = arma.r + 14;
+      if (d < R) {
+        const k = 1 - d / R;
+        c.hp = Math.max(0, c.hp - Math.max(3, Math.round(arma.dmg * k)));
+        const an = Math.atan2(cy - y, cx - x);
+        c.vx += Math.cos(an) * k * 7; c.vy += Math.sin(an) * k * 7 - 2.5;
+        if (c.hp <= 0) c.muerto = true;
+      }
+    }
+  }
+  function tocaMuneco(x, y, p){
+    for (const [id, c] of Object.entries(pj)) {
+      if (c.muerto || (id === quien && p.edad < 10)) continue;
+      if (Math.hypot(c.x - x, c.y - 14 - y) < 13) return true;
+    }
+    return false;
+  }
+  function pasoMuneco(c){
+    if (c.muerto && c.ahogado) return false;
+    const apoyado = solido(m, c.x, c.y + 1);
+    if (apoyado && !c.vx && !c.vy) return false;
+    c.vy += .3;
+    const sub = Math.max(1, Math.ceil(Math.max(Math.abs(c.vx), Math.abs(c.vy))));
+    for (let s = 0; s < sub; s++) {
+      const tx = c.x + c.vx / sub, ty = c.y + c.vy / sub;
+      if (solido(m, tx, ty)) {
+        if (c.vy > 0 && solido(m, c.x, ty)) { c.vy = 0; c.vx = 0; break; }
+        if (solido(m, tx, c.y)) { c.vx = 0; continue; }
+        c.vx = 0; c.vy = 0; break;
+      }
+      c.x = tx; c.y = ty;
+    }
+    if (c.y > AGUA + 12) { c.muerto = true; c.ahogado = true; c.hp = 0; c.vx = 0; c.vy = 0; }
+    return true;
+  }
+  const foto = () => {
+    if (f % 2) return;
+    frames.push({ p: proy.map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.tipo]),
+                  c: Object.fromEntries(Object.entries(pj).map(([id, c]) => [id, [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10]])) });
+  };
+
+  while (proy.length && f < 1500) {
+    const siguientes = [];
+    for (const p of proy) {
+      p.edad++;
+      const vAntes = p.vy;
+      p.vx += viento * .045 * p.arma.viento;
+      p.vy += .22 * p.arma.peso;
+      /* Los carámbanos se dividen en 4 en lo más alto */
+      if (p.arma.divide && !p.hijo && vAntes < 0 && p.vy >= 0) {
+        [-2.2, -.8, .8, 2.2].forEach(d => siguientes.push({ x:p.x, y:p.y, vx:p.vx + d, vy:0, tipo:"hielo", arma:{ ...ARMAS.carambano, divide:false }, edad:20, hijo:true }));
+        continue;
+      }
+      const pasos = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vy)));
+      let fin = false;
+      for (let s = 0; s < pasos && !fin; s++) {
+        const nx = p.x + p.vx / pasos, ny = p.y + p.vy / pasos;
+        if (solido(m, nx, ny) || tocaMuneco(nx, ny, p)) {
+          if (p.arma.rebota && p.edad < p.arma.mecha) {
+            if (solido(m, p.x, ny)) p.vy = -p.vy * .45;
+            if (solido(m, nx, p.y)) p.vx = -p.vx * .6;
+            p.vx *= .9;
+            break;
+          }
+          p.x = nx; p.y = ny; explotar(p.x, p.y, p.arma); fin = true;
+        } else { p.x = nx; p.y = ny; }
+      }
+      if (!fin && p.arma.rebota && p.edad >= p.arma.mecha) { explotar(p.x, p.y, p.arma); fin = true; }
+      if (!fin && (p.y > MH + 20 || p.x < -300 || p.x > MW + 300)) fin = true;
+      if (!fin) siguientes.push(p);
+    }
+    proy = siguientes;
+    Object.values(pj).forEach(pasoMuneco);
+    foto(); f++;
+  }
+  /* Después de las explosiones, los muñecos terminan de caer */
+  for (let k = 0; k < 500; k++) {
+    const moviendo = Object.values(pj).map(pasoMuneco).some(Boolean);
+    foto(); f++;
+    if (!moviendo) break;
+  }
+  Object.values(pj).forEach(c => { c.x = Math.round(c.x * 10) / 10; c.y = Math.round(c.y * 10) / 10; delete c.vx; delete c.vy; });
+  if (armaId !== "bola") pj[quien].armas[armaId] = Math.max(0, (pj[quien].armas[armaId] || 0) - 1);
+
+  const vivos = Object.entries(pj).filter(([, c]) => !c.muerto).map(([id]) => id);
+  const ganador = vivos.length === 2 ? "" : vivos.length === 1 ? vivos[0] : "empate";
+  return {
+    ...j, pj, n:(j.n || 0) + 1, turno:otro(quien), viento:Math.round((Math.random() * 2 - 1) * 10) / 10,
+    crateres:[...(j.crateres || []), ...nuevos], ganador:ganador || "-",
+    disparo:{ n:(j.n || 0) + 1, por:quien, arma:armaId, frames, expl:expl.length ? expl : [{ t:-1 }] }
+  };
+}
+
+/* ---- Estado y conexión ---- */
+let wj = null, wHist = {}, wFuente = null, wVigia = null, wMov = null;
+let wMascara = null, wMascaraId = null, wCrateresPintados = 0, wTierra = null;
+let wAnim = null, wUltimoAnimado = -1, wVista = null, wParticulas = [], wTemblor = 0;
+let wArma = "bola", wPasos = PASOS_TURNO, wPasosTurno = -1, wBucle = null;
+
+const wCanvas = document.getElementById("w-lienzo"), wCtx = wCanvas.getContext("2d");
+wCanvas.width = MW; wCanvas.height = MH;
+
+function normalizarW(j){
+  if (!j || !j.id) return null;
+  j.crateres = Array.isArray(j.crateres) ? j.crateres : Object.values(j.crateres || {});
+  j.ganador = j.ganador && j.ganador !== "-" ? j.ganador : "";
+  ["nestor", "carla"].forEach(id => { const c = j.pj[id]; c.armas = c.armas || {}; c.muerto = !!c.muerto; c.ahogado = !!c.ahogado; });
+  return j;
+}
+async function recargarW(){
+  try {
+    const todo = (await leer("worms")) || {};
+    wHist = todo.historial || {};
+    recibirW(normalizarW(todo.juego));
+    document.getElementById("w-error").classList.remove("ver");
+  } catch(e) { const el = document.getElementById("w-error"); el.textContent = "No se puede conectar. Revisa la conexión a internet."; el.classList.add("ver"); }
+}
+let wMiPos = null;
+function recibirW(j){
+  const primera = wj === null;
+  /* Mientras ando en mi turno, mi posición local manda (la del servidor puede ir atrasada) */
+  if (j && wMiPos && wMiPos.n === j.n && j.turno === yo && !j.ganador) { j.pj[yo].x = wMiPos.x; j.pj[yo].y = wMiPos.y; }
+  wj = j;
+  if (!j) { wVista = null; pintarHudW(); return; }
+  if (wMascaraId !== j.id) { wMascara = mascaraNueva(j.seed, []); wMascaraId = j.id; wCrateresPintados = 0; wTierra = null; wUltimoAnimado = j.n || 0; wVista = null; }
+  const d = j.disparo;
+  if (primera) wUltimoAnimado = j.n || 0;
+  if (d && d.n > wUltimoAnimado && !wAnim) { wUltimoAnimado = d.n; empezarAnimacion(d); }
+  else if (!wAnim) ponerVista();
+  pintarHudW();
+}
+function ponerVista(){
+  if (!wj) return;
+  /* Los cráteres que falten se cavan en el terreno que se ve */
+  if (wj.crateres.length < wCrateresPintados) { wMascara = mascaraNueva(wj.seed, wj.crateres); wCrateresPintados = wj.crateres.length; wTierra = null; }
+  for (let i = wCrateresPintados; i < wj.crateres.length; i++) { const c = wj.crateres[i]; cavar(wMascara, c.x, c.y, c.r); wTierra = null; }
+  wCrateresPintados = wj.crateres.length;
+  wVista = JSON.parse(JSON.stringify(wj.pj));
+}
+
+/* ---- Animación de un disparo ---- */
+function empezarAnimacion(d){
+  wAnim = { d, i:0, sub:0, expl:(d.expl || []).filter(e => e.t >= 0) };
+  if (!wVista) wVista = JSON.parse(JSON.stringify(wj.pj));
+}
+function avanzarAnimacion(){
+  const a = wAnim; if (!a) return;
+  const frames = a.d.frames || [];
+  const fr = frames[a.i];
+  if (fr && fr.c) Object.entries(fr.c).forEach(([id, p]) => { if (wVista[id]) { wVista[id].x = p[0]; wVista[id].y = p[1]; } });
+  a.expl.filter(e => e.t === a.i && !e.hecho).forEach(e => {
+    e.hecho = true; cavar(wMascara, e.x, e.y, e.r); wTierra = null; wTemblor = 10;
+    for (let k = 0; k < 26; k++) { const an = Math.random() * Math.PI * 2, sp = Math.random() * 4 + 1;
+      wParticulas.push({ x:e.x, y:e.y, vx:Math.cos(an) * sp, vy:Math.sin(an) * sp - 2, vida:40, r:Math.random() * 3 + 1.5 }); }
+  });
+  if (++a.sub >= 2) { a.sub = 0; a.i++; }
+  if (a.i >= frames.length) {
+    wAnim = null;
+    wCrateresPintados = 0; wMascara = mascaraNueva(wj.seed, wj.crateres); wCrateresPintados = wj.crateres.length; wTierra = null;
+    wVista = JSON.parse(JSON.stringify(wj.pj));
+    if (wj.ganador) escribir(`worms/historial/${wj.id}`, wj.ganador).catch(() => {});
+    pintarHudW();
+  }
+}
+
+/* ---- Dibujo ---- */
+function pintarTierra(){
+  wTierra = wCtx.createImageData(MW, MH);
+  const px = wTierra.data;
+  for (let x = 0; x < MW; x++) {
+    let prof = 0;
+    for (let y = 0; y < MH; y++) {
+      const i = (y * MW + x) * 4;
+      if (wMascara[y * MW + x]) {
+        prof++;
+        let r, g, b;
+        if (prof <= 7) { r = 246; g = 250; b = 255; }                 /* capa de nieve */
+        else { const t = Math.min(1, prof / 160); r = 150 - t * 70; g = 186 - t * 80; b = 210 - t * 70; } /* hielo */
+        if ((x * 7 + y * 13) % 23 === 0 && prof > 7) { r += 18; g += 18; b += 18; }
+        px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = 255;
+      } else { prof = 0; px[i + 3] = 0; }
+    }
+  }
+  wTierraCanvas.getContext("2d").putImageData(wTierra, 0, 0);
+}
+const wTierraCanvas = document.createElement("canvas"); wTierraCanvas.width = MW; wTierraCanvas.height = MH;
+
+function dibujarMuneco(c, id, mira){
+  const ctx = wCtx, x = c.x, y = c.y;
+  if (c.muerto) {
+    if (c.ahogado) return;
+    ctx.fillStyle = "#e9f3f7"; ctx.beginPath(); ctx.ellipse(x, y - 3, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e67e22"; ctx.beginPath(); ctx.moveTo(x - 3, y - 5); ctx.lineTo(x + 7, y - 4); ctx.lineTo(x - 3, y - 2); ctx.fill();
+    return;
+  }
+  const bufanda = id === "nestor" ? "#d9a93b" : "#c8102e";
+  ctx.fillStyle = "#fbfdff"; ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y - 9, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y - 24, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#2a1a12"; [[-2.5, -26], [2.5, -26]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.1, 0, Math.PI * 2); ctx.fill(); });
+  [-12, -8].forEach(dy => { ctx.beginPath(); ctx.arc(x, y + dy, 1.2, 0, Math.PI * 2); ctx.fill(); });
+  ctx.fillStyle = "#e67e22"; ctx.beginPath(); ctx.moveTo(x, y - 24.5); ctx.lineTo(x + 9 * mira, y - 23.5); ctx.lineTo(x, y - 22.5); ctx.fill();
+  ctx.fillStyle = bufanda; ctx.fillRect(x - 8, y - 18.5, 16, 3.5); ctx.fillRect(x + (mira > 0 ? -7 : 4), y - 17, 3, 8);
+  if (id === "nestor") { ctx.fillStyle = "#1d1d1d"; ctx.fillRect(x - 6, y - 33, 12, 2.5); ctx.fillRect(x - 4, y - 41, 8, 8); ctx.fillStyle = bufanda; ctx.fillRect(x - 4, y - 35, 8, 2); }
+  else { ctx.fillStyle = bufanda; ctx.beginPath(); ctx.moveTo(x - 7, y - 30); ctx.lineTo(x + 7, y - 30); ctx.lineTo(x + 2 * mira, y - 42); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(x - 7.5, y - 31.5, 15, 3); ctx.beginPath(); ctx.arc(x + 2 * mira, y - 42, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  /* Nombre y vida */
+  ctx.font = "bold 11px Nunito, sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(x - 21, y - 62, 42, 7);
+  ctx.fillStyle = c.hp > 50 ? "#4dd17f" : c.hp > 25 ? "#f2c14e" : "#ff5a5a"; ctx.fillRect(x - 20, y - 61, 40 * Math.max(0, c.hp) / 100, 5);
+  ctx.fillStyle = "#fff"; ctx.fillText(`${JUG[id].nombre} ${Math.max(0, Math.round(c.hp))}`, x, y - 66);
+}
+function dibujarProyectil(p){
+  const [x, y, t] = p, ctx = wCtx;
+  if (t === "regalo") { ctx.fillStyle = "#c8102e"; ctx.fillRect(x - 6, y - 6, 12, 12); ctx.fillStyle = "#d9a93b"; ctx.fillRect(x - 1.5, y - 6, 3, 12); ctx.fillRect(x - 6, y - 1.5, 12, 3); return; }
+  if (t === "carambano" || t === "hielo") { ctx.fillStyle = "#bfe9ff"; ctx.beginPath(); ctx.moveTo(x, y + 7); ctx.lineTo(x - 3.5, y - 5); ctx.lineTo(x + 3.5, y - 5); ctx.fill(); return; }
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, t === "gigante" ? 9 : 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.2)"; ctx.stroke();
+}
+function dibujarW(){
+  const ctx = wCtx;
+  ctx.save();
+  if (wTemblor > 0) { ctx.translate((Math.random() - .5) * wTemblor, (Math.random() - .5) * wTemblor); wTemblor *= .85; if (wTemblor < .5) wTemblor = 0; }
+  const cielo = ctx.createLinearGradient(0, 0, 0, MH);
+  cielo.addColorStop(0, "#071a2b"); cielo.addColorStop(1, "#173d52");
+  ctx.fillStyle = cielo; ctx.fillRect(-20, -20, MW + 40, MH + 40);
+  ctx.fillStyle = "rgba(255,255,255,.7)";
+  for (let i = 0; i < 60; i++) { const sx = (i * 137) % MW, sy = (i * 71) % 260; ctx.fillRect(sx, sy, 1.5, 1.5); }
+  ctx.fillStyle = "#fff6d5"; ctx.beginPath(); ctx.arc(780, 80, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#071a2b"; ctx.beginPath(); ctx.arc(768, 72, 27, 0, Math.PI * 2); ctx.fill();
+
+  if (wMascara) { if (!wTierra) pintarTierra(); ctx.drawImage(wTierraCanvas, 0, 0); }
+
+  if (wVista) {
+    const fr = wAnim && (wAnim.d.frames || [])[wAnim.i];
+    Object.entries(wVista).forEach(([id, c]) => {
+      let mira = id === "nestor" ? 1 : -1;
+      if (wj && !wAnim && wj.turno === id && id === yo) mira = Math.cos(+document.getElementById("w-angulo").value * Math.PI / 180) >= 0 ? 1 : -1;
+      dibujarMuneco(c, id, mira);
+    });
+    if (fr && fr.p) fr.p.forEach(dibujarProyectil);
+    /* Línea de puntería */
+    if (wj && !wAnim && !wj.ganador && wj.turno === yo) {
+      const c = wVista[yo], an = +document.getElementById("w-angulo").value * Math.PI / 180, fu = +document.getElementById("w-fuerza").value;
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.setLineDash([4, 5]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(c.x, c.y - 18); ctx.lineTo(c.x + Math.cos(an) * (20 + fu * .9), c.y - 18 - Math.sin(an) * (20 + fu * .9)); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  /* Partículas de nieve de las explosiones */
+  wParticulas = wParticulas.filter(p => p.vida-- > 0);
+  wParticulas.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .15; ctx.fillStyle = `rgba(255,255,255,${p.vida / 40})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+  /* Agua helada */
+  const t = performance.now() / 600;
+  ctx.fillStyle = "rgba(40,110,160,.85)";
+  ctx.beginPath(); ctx.moveTo(-20, MH + 20);
+  for (let x = -20; x <= MW + 20; x += 10) ctx.lineTo(x, AGUA + Math.sin(x / 40 + t) * 3);
+  ctx.lineTo(MW + 20, MH + 20); ctx.fill();
+  ctx.restore();
+}
+function bucleW(){
+  if (wAnim) avanzarAnimacion();
+  dibujarW();
+  wBucle = requestAnimationFrame(bucleW);
+}
+
+/* ---- Controles ---- */
+function miTurnoW(){ return wj && !wj.ganador && !wAnim && wj.turno === yo; }
+function pintarHudW(){
+  const est = document.getElementById("w-estado");
+  const v = { nestor:0, carla:0 };
+  Object.values(wHist).forEach(g => { if (v[g] !== undefined) v[g]++; });
+  document.getElementById("w-vic").textContent = `Batallas ganadas: Néstor ${v.nestor} · Carla ${v.carla}`;
+  document.getElementById("w-inicio").hidden = !!wj;
+  document.getElementById("w-juego").hidden = !wj;
+  if (!wj) return;
+  if (wPasosTurno !== wj.n) { wPasosTurno = wj.n; wPasos = PASOS_TURNO; }
+  const vi = wj.viento || 0;
+  document.getElementById("w-viento").textContent = vi === 0 ? "Sin viento" : `Viento ${vi < 0 ? "←".repeat(Math.ceil(Math.abs(vi) * 3)) : "→".repeat(Math.ceil(vi * 3))}`;
+  est.classList.remove("mio");
+  const fin = document.getElementById("w-revancha");
+  fin.hidden = !(wj.ganador && !wAnim);
+  if (wAnim) est.textContent = wj.disparo && wj.disparo.por === yo ? "¡Allá va! 💥" : `¡${JUG[otro(yo)].nombre} dispara! 💥`;
+  else if (wj.ganador === "empate") est.textContent = "¡Empate! Los dos han caído 🤝";
+  else if (wj.ganador === yo) est.textContent = "¡Has ganado la batalla! 🎉";
+  else if (wj.ganador) est.textContent = `Gana ${JUG[wj.ganador].nombre} ${JUG[wj.ganador].ficha}`;
+  else if (wj.turno === yo) { est.textContent = `Te toca: muévete, apunta y dispara ${JUG[yo].ficha}`; est.classList.add("mio"); }
+  else est.textContent = `Turno de ${JUG[wj.turno].nombre}…`;
+
+  const mio = miTurnoW();
+  document.querySelectorAll("#w-controles button, #w-controles input").forEach(el => el.disabled = !mio);
+  const mis = wj.pj[yo].armas || {};
+  document.querySelectorAll(".arma").forEach(b => {
+    const id = b.dataset.arma, a = ARMAS[id], quedan = id === "bola" ? Infinity : (mis[id] || 0);
+    b.querySelector(".n").textContent = quedan === Infinity ? "∞" : quedan;
+    b.classList.toggle("on", wArma === id);
+    if (quedan <= 0) { b.disabled = true; if (wArma === id) wArma = "bola"; }
+  });
+  document.getElementById("w-pasos").textContent = `Pasos: ${Math.round(wPasos)}`;
+  document.getElementById("w-ang-txt").textContent = `${document.getElementById("w-angulo").value}°`;
+  document.getElementById("w-fu-txt").textContent = document.getElementById("w-fuerza").value;
+}
+document.querySelectorAll(".arma").forEach(b => b.addEventListener("click", () => { wArma = b.dataset.arma; pintarHudW(); }));
+["w-angulo", "w-fuerza"].forEach(id => document.getElementById(id).addEventListener("input", pintarHudW));
+
+/* Moverse: mantener pulsado. Sube cuestas pequeñas, no paredes */
+let wAndando = null;
+function andar(dir){
+  if (!miTurnoW() || wPasos <= 0) return;
+  const c = wj.pj[yo];
+  const nx = c.x + dir;
+  if (nx < 2 || nx > MW - 2) return;
+  let ny = c.y;
+  if (solido(wMascara, nx, ny)) { let sube = 0; while (sube < 5 && solido(wMascara, nx, ny)) { ny--; sube++; } if (solido(wMascara, nx, ny)) return; }
+  while (!solido(wMascara, nx, ny + 1) && ny < MH) ny++;
+  c.x = nx; c.y = ny; wPasos--;
+  wMiPos = { x:nx, y:ny, n:wj.n };
+  if (c.y > AGUA + 12) { c.muerto = true; c.ahogado = true; c.hp = 0; }
+  wVista = JSON.parse(JSON.stringify(wj.pj));
+  pintarHudW();
+  clearTimeout(wMov);
+  wMov = setTimeout(guardarPosicion, 350);
+}
+async function guardarPosicion(){
+  if (!wj) return;
+  const c = wj.pj[yo];
+  try {
+    if (c.muerto) { const fin = { ...wj, ganador:otro(yo) }; await escribir("worms/juego", fin); }
+    else await fetch(`${BASE}/worms/juego/pj/${yo}.json`, { method:"PATCH", body: JSON.stringify({ x:c.x, y:c.y }) });
+  } catch(e) {}
+}
+["w-izq", "w-der"].forEach((id, k) => {
+  const b = document.getElementById(id), dir = k ? 1 : -1;
+  const parar = () => { clearInterval(wAndando); wAndando = null; };
+  b.addEventListener("pointerdown", e => { e.preventDefault(); parar(); andar(dir); wAndando = setInterval(() => andar(dir), 28); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, parar));
+});
+
+/* Apuntar arrastrando el dedo por el mapa */
+wCanvas.addEventListener("pointerdown", e => apuntarCon(e));
+wCanvas.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") apuntarCon(e); });
+function apuntarCon(e){
+  if (!miTurnoW()) return;
+  const r = wCanvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * MW / r.width, y = (e.clientY - r.top) * MH / r.height;
+  const c = wj.pj[yo];
+  const dx = x - c.x, dy = (c.y - 18) - y;
+  let ang = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
+  if (ang < 0) ang = dx >= 0 ? 0 : 180;
+  document.getElementById("w-angulo").value = ang;
+  document.getElementById("w-fuerza").value = Math.max(10, Math.min(100, Math.round(Math.hypot(dx, dy) / 2.2)));
+  pintarHudW();
+}
+
+document.getElementById("w-disparar").addEventListener("click", async () => {
+  if (!miTurnoW()) return;
+  clearTimeout(wMov);
+  const m = mascaraNueva(wj.seed, wj.crateres);
+  const nuevo = simularDisparo(wj, m, yo, wArma, +document.getElementById("w-angulo").value, +document.getElementById("w-fuerza").value);
+  wArma = "bola";
+  recibirW(normalizarW(JSON.parse(JSON.stringify(nuevo))));
+  try { await escribir("worms/juego", nuevo); }
+  catch(e) { const el = document.getElementById("w-error"); el.textContent = "El disparo no se ha podido enviar."; el.classList.add("ver"); }
+});
+
+async function nuevaBatalla(){
+  const seed = Math.floor(Math.random() * 1e9);
+  const m = mascaraNueva(seed, []);
+  const sitio = (desde, hasta) => { for (let k = 0; k < 50; k++) { const x = Math.round(desde + Math.random() * (hasta - desde)); const y = superficie(m, x); if (y < AGUA - 20) return { x, y }; } return { x:desde, y:superficie(m, desde) }; };
+  const a = sitio(110, 280), b = sitio(MW - 280, MW - 110);
+  const armas = { gigante:ARMAS.gigante.usos, regalo:ARMAS.regalo.usos, carambano:ARMAS.carambano.usos };
+  const empieza = wj && wj.ganador && wj.ganador !== "empate" ? otro(wj.ganador) : "nestor";
+  const juego = { id:"w" + Date.now(), seed, n:0, turno:empieza, viento:Math.round((Math.random() * 2 - 1) * 10) / 10, crateres:[{ x:-100, y:-100, r:1 }], ganador:"-",
+    pj:{ nestor:{ ...a, hp:100, armas:{ ...armas } }, carla:{ ...b, hp:100, armas:{ ...armas } } } };
+  try { await escribir("worms/juego", juego); recargarW(); } catch(e) {}
+}
+document.getElementById("w-empezar").addEventListener("click", nuevaBatalla);
+document.getElementById("w-revancha").addEventListener("click", nuevaBatalla);
+
+function abrirWorms(){
+  ir("p-worms");
+  wj = null; wAnim = null; wMascaraId = null; recargarW();
+  if ("EventSource" in window) {
+    wFuente = new EventSource(`${BASE}/worms/juego.json`);
+    wFuente.addEventListener("put", recargarW);
+    wFuente.addEventListener("patch", recargarW);
+  }
+  wVigia = setInterval(recargarW, 5000);
+  empezarPresencia();
+  cancelAnimationFrame(wBucle); bucleW();
+}
+function cerrarWorms(){
+  if (wFuente) { wFuente.close(); wFuente = null; }
+  clearInterval(wVigia); pararPresencia(); cancelAnimationFrame(wBucle);
+}
+document.getElementById("ir-worms").addEventListener("click", abrirWorms);
+document.getElementById("volver-w").addEventListener("click", () => { cerrarWorms(); abrirMenu(); });
+
+
+/* =========================================================
+   HUNDIR LA FLOTA
+   Tablero 10×10, barcos de 5, 4, 3, 3 y 2. Se colocan al azar (se puede repetir hasta que guste).
+   Por turnos: si tocas, sigues disparando; si es agua, le toca al otro.
+   ========================================================= */
+const FN = 10, FLOTA = [5, 4, 3, 3, 2];
+let fj = null, fHist = {}, fFuente = null, fVigia = null, fMisBarcos = null;
+
+function colocarAlAzar(){
+  const ocupado = new Set(), barcos = [];
+  for (const largo of FLOTA) {
+    for (let intento = 0; intento < 500; intento++) {
+      const hor = Math.random() < .5;
+      const f = Math.floor(Math.random() * (hor ? FN : FN - largo + 1)), c = Math.floor(Math.random() * (hor ? FN - largo + 1 : FN));
+      const celdas = Array.from({ length:largo }, (_, k) => hor ? f * FN + c + k : (f + k) * FN + c);
+      /* Sin barcos pegados: se deja un hueco alrededor */
+      const toca = celdas.some(i => { const fi = Math.floor(i / FN), ci = i % FN;
+        for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) { const ff = fi + df, cc = ci + dc; if (ff >= 0 && ff < FN && cc >= 0 && cc < FN && ocupado.has(ff * FN + cc)) return true; } return false; });
+      if (toca) continue;
+      celdas.forEach(i => ocupado.add(i)); barcos.push(celdas); break;
+    }
+  }
+  return barcos;
+}
+const tirosDe = (j, quien) => Object.keys((j.tiros && j.tiros[quien]) || {}).map(Number);
+function barcosDe(j, quien){ const b = j.barcos && j.barcos[quien]; return Array.isArray(b) ? b.map(x => Array.isArray(x) ? x : Object.values(x)) : null; }
+function hundidos(j, victima){
+  const t = new Set(tirosDe(j, otro(victima)));
+  return (barcosDe(j, victima) || []).filter(b => b.every(i => t.has(i)));
+}
+
+async function recargarF(){
+  try {
+    const todo = (await leer("flota")) || {};
+    fHist = todo.historial || {}; fj = todo.juego && todo.juego.id ? todo.juego : null;
+    document.getElementById("f-error").classList.remove("ver");
+    pintarF();
+  } catch(e) { const el = document.getElementById("f-error"); el.textContent = "No se puede conectar. Revisa la conexión a internet."; el.classList.add("ver"); }
+}
+
+function pintarTablero(id, celdaFn, clicFn){
+  const caja = document.getElementById(id);
+  if (caja.children.length !== FN * FN) {
+    caja.innerHTML = "";
+    for (let i = 0; i < FN * FN; i++) { const b = document.createElement("button"); b.className = "fcelda"; b.setAttribute("aria-label", `${"ABCDEFGHIJ"[Math.floor(i / FN)]}${i % FN + 1}`); b.addEventListener("click", () => clicFn && clicFn(i)); caja.appendChild(b); }
+  }
+  [...caja.children].forEach((b, i) => { const [cls, txt, activo] = celdaFn(i); b.className = "fcelda " + cls; b.textContent = txt; b.disabled = !activo; });
+}
+
+function pintarF(){
+  const v = { nestor:0, carla:0 };
+  Object.values(fHist).forEach(g => { if (v[g] !== undefined) v[g]++; });
+  document.getElementById("f-vic").textContent = `Partidas ganadas: Néstor ${v.nestor} · Carla ${v.carla}`;
+  const zonas = ["f-inicio", "f-colocar", "f-jugar"];
+  const ver = z => zonas.forEach(x => document.getElementById(x).hidden = x !== z);
+  const est = document.getElementById("f-estado");
+  est.className = "estado"; est.textContent = "";
+  if (!fj) { ver("f-inicio"); return; }
+
+  if (fj.fase === "colocar") {
+    ver("f-colocar");
+    const listo = fj.listos && fj.listos[yo] === fj.id;
+    const elListo = fj.listos && fj.listos[otro(yo)] === fj.id;
+    if (!fMisBarcos || fMisBarcos.id !== fj.id) fMisBarcos = { id:fj.id, b: barcosDe(fj, yo) || colocarAlAzar() };
+    const mias = new Set(fMisBarcos.b.flat());
+    pintarTablero("f-colocacion", i => [mias.has(i) ? "barco" : "", "", false]);
+    const a = yo === "carla" ? "a" : "o";
+    document.getElementById("f-azar").disabled = listo;
+    const bl = document.getElementById("f-listo");
+    bl.disabled = listo; bl.textContent = listo ? `¡List${a}! ✓` : `¡Estoy list${a}!`;
+    est.textContent = elListo ? (otro(yo) === "carla" ? "Carla ya tiene sus barcos colocados" : "Néstor ya tiene sus barcos colocados") : `${JUG[otro(yo)].nombre} está colocando sus barcos…`;
+    if (listo && elListo) escribir("flota/juego/fase", "jugando").catch(() => {});
+    return;
+  }
+
+  ver("f-jugar");
+  const mios = barcosDe(fj, yo) || [], suyos = barcosDe(fj, otro(yo)) || [];
+  const misCeldas = new Set(mios.flat()), susCeldas = new Set(suyos.flat());
+  const misTiros = new Set(tirosDe(fj, yo)), susTiros = new Set(tirosDe(fj, otro(yo)));
+  const susHundidos = new Set(hundidos(fj, otro(yo)).flat()), misHundidos = new Set(hundidos(fj, yo).flat());
+  const ult = fj.ultimo || {};
+  const puedo = !fj.ganador && fj.turno === yo;
+  pintarTablero("f-suyo", i => {
+    if (!misTiros.has(i)) return [fj.ganador && susCeldas.has(i) ? "barco" : "", "", puedo];
+    const cls = susHundidos.has(i) ? "hundido" : susCeldas.has(i) ? "tocado" : "agua";
+    return [cls + (ult.por === yo && ult.i === i ? " ultimo" : ""), susCeldas.has(i) ? "✕" : "•", false];
+  }, disparar);
+  pintarTablero("f-mio", i => {
+    const t = susTiros.has(i), b = misCeldas.has(i);
+    const cls = (b ? "barco " : "") + (t ? (misHundidos.has(i) ? "hundido" : b ? "tocado" : "agua") : "") + (ult.por === otro(yo) && ult.i === i ? " ultimo" : "");
+    return [cls, t ? (b ? "✕" : "•") : "", false];
+  });
+  document.getElementById("f-quedan").textContent = `Le quedan ${suyos.length - hundidos(fj, otro(yo)).length} barcos · A ti te quedan ${mios.length - hundidos(fj, yo).length}`;
+  const fin = document.getElementById("f-revancha");
+  fin.hidden = !fj.ganador;
+  if (fj.ganador === yo) { est.textContent = "¡Has hundido toda su flota! 🎉"; est.classList.add("mio"); }
+  else if (fj.ganador) est.textContent = `${JUG[fj.ganador].nombre} ha hundido tu flota ${JUG[fj.ganador].ficha}`;
+  else if (puedo) { est.textContent = ult.por === yo && ult.r !== "agua" ? (ult.r === "hundido" ? "¡Hundido! Sigue disparando 💥" : "¡Tocado! Sigue disparando 🎯") : "Te toca: dispara en su mar"; est.classList.add("mio"); }
+  else est.textContent = ult.por === otro(yo) && ult.r !== "agua" ? `${JUG[otro(yo)].nombre} te ha dado y sigue disparando…` : `Turno de ${JUG[fj.turno].nombre}…`;
+  if (fj.ganador) escribir(`flota/historial/${fj.id}`, fj.ganador).catch(() => {});
+}
+
+async function disparar(i){
+  if (!fj || fj.ganador || fj.turno !== yo || tirosDe(fj, yo).includes(i)) return;
+  const suyos = barcosDe(fj, otro(yo)) || [];
+  fj.tiros = fj.tiros || {}; fj.tiros[yo] = { ...(fj.tiros[yo] || {}), [i]: true };
+  const tocado = suyos.some(b => b.includes(i));
+  const hund = tocado && hundidos(fj, otro(yo)).some(b => b.includes(i));
+  const todos = hundidos(fj, otro(yo)).length === suyos.length;
+  const r = !tocado ? "agua" : hund ? "hundido" : "tocado";
+  const cambios = { [`tiros/${yo}/${i}`]: true, ultimo:{ por:yo, i, r }, turno: tocado ? yo : otro(yo) };
+  if (todos) cambios.ganador = yo;
+  Object.assign(fj, { ultimo:cambios.ultimo, turno:cambios.turno, ganador:cambios.ganador || fj.ganador });
+  pintarF();
+  try { await fetch(`${BASE}/flota/juego.json`, { method:"PATCH", body: JSON.stringify(cambios) }); }
+  catch(e) { const el = document.getElementById("f-error"); el.textContent = "El disparo no se ha podido enviar."; el.classList.add("ver"); }
+}
+
+async function nuevaFlota(){
+  const empieza = fj && fj.ganador ? otro(fj.ganador) : "nestor";
+  try { await escribir("flota/juego", { id:"f" + Date.now(), fase:"colocar", turno:empieza }); fMisBarcos = null; recargarF(); } catch(e) {}
+}
+document.getElementById("f-empezar").addEventListener("click", nuevaFlota);
+document.getElementById("f-revancha").addEventListener("click", nuevaFlota);
+document.getElementById("f-azar").addEventListener("click", () => { if (fj) { fMisBarcos = { id:fj.id, b:colocarAlAzar() }; pintarF(); } });
+document.getElementById("f-listo").addEventListener("click", async () => {
+  if (!fj || !fMisBarcos) return;
+  try {
+    await fetch(`${BASE}/flota/juego.json`, { method:"PATCH", body: JSON.stringify({ [`barcos/${yo}`]: fMisBarcos.b, [`listos/${yo}`]: fj.id }) });
+    recargarF();
+  } catch(e) {}
+});
+
+function abrirFlota(){
+  ir("p-flota");
+  fj = null; recargarF();
+  if ("EventSource" in window) {
+    fFuente = new EventSource(`${BASE}/flota/juego.json`);
+    fFuente.addEventListener("put", recargarF);
+    fFuente.addEventListener("patch", recargarF);
+  }
+  fVigia = setInterval(recargarF, 5000);
+  empezarPresencia();
+}
+function cerrarFlota(){ if (fFuente) { fFuente.close(); fFuente = null; } clearInterval(fVigia); pararPresencia(); }
+document.getElementById("ir-flota").addEventListener("click", abrirFlota);
+document.getElementById("volver-f").addEventListener("click", () => { cerrarFlota(); abrirMenu(); });
+
+
+/* =========================================================
+   DUELO DE WORDLE
+   La misma palabra secreta de 5 letras para los dos, 6 intentos cada uno.
+   Se ve en directo cómo va el otro (solo los colores, no las letras).
+   Gana quien la adivine en menos intentos; si empatan, el que la sacó antes.
+   ========================================================= */
+const PALABRAS = ("ACERO AGUJA ALDEA ALTAR AMIGO ANCHO ANGEL ANIMO ARBOL ARENA ARROZ ASTRO ATLAS AVION AYUDA BAILE BALON BANCO BARCO BARRO BESOS BICHO BLUSA BOCAS BODAS BOLSA BOTAS BRAZO BRISA BROMA BURRO CABRA CAJAS CALLE CALOR CAMPO CANAL CANTO CARNE CARTA CASAS CAUSA CEBRA CENAR CERDO CHICO CIELO CINTA CIRCO CLAVE CLIMA COCHE COFRE COLOR COMER CONDE COPAS CORAL CORTE COSTA CREMA CUERO CULPA CURVA DANZA DATOS DEDOS DIETA DISCO DOLOR DUCHA DULCE DUQUE ENERO ETAPA FALDA FAROL FAVOR FECHA FERIA FIBRA FINCA FLACO FLORA FONDO FRASE FRESA FRUTA FUEGO FUNDA GAFAS GALLO GANSO GARRA GATOS GENTE GLOBO GOLPE GORRO GOTAS GRADO GRANO GRASA GRUPO GUSTO HABLA HACHA HIELO HOGAR HOJAS HONGO HORNO HOTEL HUEVO HUMOR IDEAS ISLAS JAMON JARRA JAULA JOVEN JOYAS JUEGO JUGAR JUNIO LABIO LAPIZ LARGO LATAS LECHE LENTO LETRA LIBRO LIMON LINEA LISTA LLAMA LLAVE LOBOS LUCES LUNES MADRE MAGIA MANGO MANOS MANTA MARCO MAREA MARZO MEDIA MELON MENTA MESAS METRO MIEDO MIMOS MONTE MORAS MOTOR MUNDO MUSEO MUSGO NADAR NARIZ NIEVE NIVEL NOCHE NORTE NOTAS NOVIA NUBES NUEVO OBRAS OCASO OLIVA ONDAS OREJA ORUGA OSTRA PADRE PALMA PANDA PAPEL PARED PASTA PATIO PATOS PAUSA PECES PEINE PERRO PIANO PIEZA PILAR PINTA PIZZA PLATO PLAYA PLAZA PLUMA POEMA POLLO POTRO PRADO PRIMO PULPO PUNTO QUESO RADIO RAMAS RATON RAYOS RELOJ REINA RESTO RISAS ROBOT ROCAS RONDA ROSAS RUBIO RUEDA RUIDO RUMBO SABOR SALSA SALTO SALUD SANTO SELVA SERIE SIGLO SILLA SOBRE SOPAS SUELO SUSTO TABLA TACOS TARDE TARTA TECHO TEJAS TENIS TIGRE TINTA TIRAR TOMAR TORRE TRAJE TRIGO TROZO TRUCO TURNO VACAS VALLE VAPOR VASOS VELAS VERDE VIAJE VIDEO VINOS VIRUS VISTA VOCES VUELO ZORRO ZUMOS BELEN RENOS MAGOS BOLAS")
+  .split(" ").filter(p => /^[A-Z]{5}$/.test(p));
+const W_INTENTOS = 6;
+let dj = null, dHist = {}, dFuente = null, dVigia = null, dEscribiendo = "";
+
+/* La palabra se guarda un poco disfrazada para no verla sin querer */
+const tapar = p => btoa(p.split("").reverse().join(""));
+const destapar = t => { try { return atob(t).split("").reverse().join(""); } catch(e) { return ""; } };
+
+function colores(intento, secreta){
+  const res = Array(5).fill("gris"), quedan = {};
+  for (let i = 0; i < 5; i++) { if (intento[i] === secreta[i]) res[i] = "verde"; else quedan[secreta[i]] = (quedan[secreta[i]] || 0) + 1; }
+  for (let i = 0; i < 5; i++) if (res[i] !== "verde" && quedan[intento[i]]) { res[i] = "amarillo"; quedan[intento[i]]--; }
+  return res;
+}
+const intentosDe = (j, q) => { const x = j.intentos && j.intentos[q]; return Array.isArray(x) ? x : Object.values(x || {}); };
+function estadoDe(j, q){
+  const sec = destapar(j.palabra), its = intentosDe(j, q);
+  const acierto = its.indexOf(sec);
+  return { its, resuelto: acierto >= 0, n: acierto >= 0 ? acierto + 1 : null, terminado: acierto >= 0 || its.length >= W_INTENTOS };
+}
+
+async function recargarD(){
+  try {
+    const todo = (await leer("wordle")) || {};
+    dHist = todo.historial || {}; dj = todo.juego && todo.juego.id ? todo.juego : null;
+    document.getElementById("d-error").classList.remove("ver");
+    pintarD();
+  } catch(e) { const el = document.getElementById("d-error"); el.textContent = "No se puede conectar. Revisa la conexión a internet."; el.classList.add("ver"); }
+}
+function ganadorD(j){
+  const a = estadoDe(j, "nestor"), b = estadoDe(j, "carla");
+  if (!a.terminado || !b.terminado) return null;
+  if (!a.resuelto && !b.resuelto) return "empate";
+  if (a.resuelto && !b.resuelto) return "nestor";
+  if (b.resuelto && !a.resuelto) return "carla";
+  if (a.n !== b.n) return a.n < b.n ? "nestor" : "carla";
+  const ta = j.tiempos && j.tiempos.nestor, tb = j.tiempos && j.tiempos.carla;
+  return ta && tb && ta !== tb ? (ta < tb ? "nestor" : "carla") : "empate";
+}
+
+function rejilla(id, j, q, mostrarLetras, escribiendo){
+  const caja = document.getElementById(id);
+  const sec = destapar(j.palabra), its = intentosDe(j, q);
+  let html = "";
+  for (let f = 0; f < W_INTENTOS; f++) {
+    const p = its[f] || (f === its.length && escribiendo !== undefined ? escribiendo : "");
+    const cols = its[f] ? colores(its[f], sec) : null;
+    for (let i = 0; i < 5; i++) {
+      const letra = mostrarLetras || !its[f] ? (p[i] || "") : "";
+      html += `<div class="dcasilla ${cols ? cols[i] : p[i] ? "llena" : ""}">${letra}</div>`;
+    }
+  }
+  caja.innerHTML = html;
+}
+function pintarTeclado(j){
+  const sec = destapar(j.palabra), mejor = {};
+  const rango = { gris:1, amarillo:2, verde:3 };
+  intentosDe(j, yo).forEach(p => colores(p, sec).forEach((c, i) => { if (!mejor[p[i]] || rango[c] > rango[mejor[p[i]]]) mejor[p[i]] = c; }));
+  document.querySelectorAll(".tecla").forEach(t => { t.className = "tecla" + (t.dataset.k.length > 1 ? " ancha" : "") + (mejor[t.dataset.k] ? " " + mejor[t.dataset.k] : ""); });
+}
+
+function pintarD(){
+  const v = { nestor:0, carla:0 };
+  Object.values(dHist).forEach(g => { if (v[g] !== undefined) v[g]++; });
+  document.getElementById("d-vic").textContent = `Duelos ganados: Néstor ${v.nestor} · Carla ${v.carla}`;
+  const zonas = ["d-inicio", "d-espera", "d-juego"];
+  const ver = z => zonas.forEach(x => document.getElementById(x).hidden = x !== z);
+  const est = document.getElementById("d-estado");
+  est.className = "estado"; est.textContent = "";
+  if (!dj) { ver("d-inicio"); return; }
+
+  if (dj.fase === "espera") {
+    ver("d-espera");
+    const listos = dj.listos || {}, yoListo = listos[yo] === dj.id, elListo = listos[otro(yo)] === dj.id;
+    const a = yo === "carla" ? "a" : "o", b = document.getElementById("d-listo");
+    b.disabled = yoListo; b.textContent = yoListo ? `¡List${a}! ✓` : `¡Estoy list${a}!`;
+    est.textContent = elListo ? (otro(yo) === "carla" ? "Carla ya está lista" : "Néstor ya está listo") : `Esperando a ${JUG[otro(yo)].nombre}…`;
+    if (yoListo && elListo) escribir("wordle/juego/fase", "jugando").catch(() => {});
+    return;
+  }
+
+  ver("d-juego");
+  const yoE = estadoDe(dj, yo), elE = estadoDe(dj, otro(yo)), g = ganadorD(dj);
+  document.getElementById("d-yo-tit").textContent = `Tú ${JUG[yo].ficha}`;
+  document.getElementById("d-el-tit").textContent = `${JUG[otro(yo)].nombre} ${JUG[otro(yo)].ficha}`;
+  rejilla("d-mia", dj, yo, true, yoE.terminado ? undefined : dEscribiendo);
+  rejilla("d-suya", dj, otro(yo), !!g);
+  pintarTeclado(dj);
+  document.getElementById("d-teclado").hidden = yoE.terminado;
+  document.getElementById("d-revancha").hidden = !g;
+  const sec = destapar(dj.palabra);
+  if (g) {
+    escribir(`wordle/historial/${dj.id}`, g).catch(() => {});
+    if (g === "empate") est.textContent = `¡Empate! La palabra era ${sec}`;
+    else if (g === yo) { est.textContent = `¡Has ganado! Era ${sec} 🎉`; est.classList.add("mio"); }
+    else est.textContent = `Gana ${JUG[g].nombre}. Era ${sec} ${JUG[g].ficha}`;
+  } else if (yoE.terminado) est.textContent = yoE.resuelto ? `¡La sacaste en ${yoE.n}! Esperando a ${JUG[otro(yo)].nombre}…` : `Se acabaron tus intentos. Esperando a ${JUG[otro(yo)].nombre}…`;
+  else if (elE.resuelto) { est.textContent = `¡${JUG[otro(yo)].nombre} ya la sacó en ${elE.n}! Te quedan ${W_INTENTOS - yoE.its.length} intentos`; }
+  else { est.textContent = `Intento ${yoE.its.length + 1} de ${W_INTENTOS}`; est.classList.add("mio"); }
+}
+
+function aviso(t){ const el = document.getElementById("d-aviso"); el.textContent = t; clearTimeout(aviso.t); aviso.t = setTimeout(() => el.textContent = "", 1800); }
+async function tecla(k){
+  if (!dj || dj.fase !== "jugando") return;
+  const e = estadoDe(dj, yo);
+  if (e.terminado) return;
+  if (k === "BORRAR") dEscribiendo = dEscribiendo.slice(0, -1);
+  else if (k === "ENVIAR") {
+    if (dEscribiendo.length < 5) { aviso("Faltan letras"); return; }
+    const p = dEscribiendo; dEscribiendo = "";
+    const its = [...e.its, p];
+    dj.intentos = dj.intentos || {}; dj.intentos[yo] = its;
+    const cambios = { [`intentos/${yo}`]: its };
+    if (p === destapar(dj.palabra)) cambios[`tiempos/${yo}`] = { ".sv":"timestamp" };
+    pintarD();
+    try { await fetch(`${BASE}/wordle/juego.json`, { method:"PATCH", body: JSON.stringify(cambios) }); } catch(err) { aviso("No se ha podido enviar"); }
+    return;
+  }
+  else if (/^[A-ZÑ]$/.test(k) && dEscribiendo.length < 5) dEscribiendo += k;
+  pintarD();
+}
+/* Teclado en pantalla y teclado del ordenador */
+(function(){
+  const filas = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
+  const t = document.getElementById("d-teclado");
+  filas.forEach((f, n) => {
+    const fila = document.createElement("div"); fila.className = "fila-teclas";
+    const teclas = f.split("");
+    if (n === 2) { teclas.unshift("ENVIAR"); teclas.push("BORRAR"); }
+    teclas.forEach(k => { const b = document.createElement("button"); b.className = "tecla"; b.dataset.k = k; b.textContent = k === "BORRAR" ? "⌫" : k === "ENVIAR" ? "Enviar" : k; b.addEventListener("click", () => tecla(k)); fila.appendChild(b); });
+    t.appendChild(fila);
+  });
+  document.addEventListener("keydown", e => {
+    if (!document.getElementById("p-wordle").classList.contains("activa") || e.target.tagName === "INPUT") return;
+    if (e.key === "Enter") tecla("ENVIAR");
+    else if (e.key === "Backspace") tecla("BORRAR");
+    else if (/^[a-zñA-ZÑ]$/.test(e.key)) tecla(e.key.toUpperCase());
+  });
+})();
+
+async function nuevoDuelo(){
+  try {
+    let usadas = (await leer("wordle/usadas")) || {};
+    let libres = PALABRAS.filter(p => !usadas[p]);
+    if (!libres.length) { await escribir("wordle/usadas", null); libres = [...PALABRAS]; }
+    const p = libres[Math.floor(Math.random() * libres.length)];
+    await escribir("wordle/juego", { id:"d" + Date.now(), palabra:tapar(p), fase:"espera" });
+    await escribir(`wordle/usadas/${p}`, true);
+    dEscribiendo = ""; recargarD();
+  } catch(e) {}
+}
+document.getElementById("d-empezar").addEventListener("click", nuevoDuelo);
+document.getElementById("d-revancha").addEventListener("click", nuevoDuelo);
+document.getElementById("d-listo").addEventListener("click", () => { if (dj) escribir(`wordle/juego/listos/${yo}`, dj.id).then(recargarD).catch(() => {}); });
+
+function abrirWordle(){
+  ir("p-wordle");
+  dj = null; dEscribiendo = ""; recargarD();
+  if ("EventSource" in window) {
+    dFuente = new EventSource(`${BASE}/wordle/juego.json`);
+    dFuente.addEventListener("put", recargarD);
+    dFuente.addEventListener("patch", recargarD);
+  }
+  dVigia = setInterval(recargarD, 5000);
+  empezarPresencia();
+}
+function cerrarWordle(){ if (dFuente) { dFuente.close(); dFuente = null; } clearInterval(dVigia); pararPresencia(); }
+document.getElementById("ir-wordle").addEventListener("click", abrirWordle);
+document.getElementById("volver-d").addEventListener("click", () => { cerrarWordle(); abrirMenu(); });
 
 /* ---------- Nieve ---------- */
 const lienzo = document.getElementById("nieve"), ctx = lienzo.getContext("2d");
