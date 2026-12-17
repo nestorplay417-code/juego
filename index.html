@@ -3233,7 +3233,7 @@ function hkSaque(lado, msg){
   const d = hk.disco;
   d.x = HK_W / 2; d.y = lado === "abajo" ? HK_H * .72 : HK_H * .28; d.vx = d.vy = 0;
   hk.off.x = hk.off.y = 0; hk.estela = [];
-  hk.pausa = performance.now() + 1100;
+  hk.pausa = performance.now() + 700;
   hk.msg = msg || ""; hk.msgHasta = performance.now() + 1300;
   hk.enviarYa = true; hk.racha = 0; hk.ultGolpe = null; hk.quieto = 0;
 }
@@ -3245,11 +3245,19 @@ function hkChoque(d, m){
   d.x = m.x + nx * min; d.y = m.y + ny * min;
   const vx = d.vx - m.vx, vy = d.vy - m.vy, vn = vx * nx + vy * ny;
   if (vn < 0) { d.vx -= 1.6 * vn * nx; d.vy -= 1.6 * vn * ny; }
+  hkChoque.empuje = m.vx * nx + m.vy * ny;
   return vn < -60 ? 2 : 1;
 }
 /* Racha: cada vez que el disco va de un mazo al otro sin gol, va un poco más rápido (hasta casi el doble) */
 const hkMult = () => 1 + .08 * (hk.racha || 0);
-function hkGolpe(lado){
+const HK_FUERTE = 380;
+function hkGolpe(lado, empuje){
+  if (empuje < HK_FUERTE) {
+    /* Solo lo has tocado o lo has dejado rebotar: se corta la racha */
+    if ((hk.racha || 0) >= 2) hk.cortada = performance.now() + 1000;
+    hk.racha = 0; hk.ultGolpe = lado;
+    return;
+  }
   if (hk.ultGolpe && hk.ultGolpe !== lado) hk.racha = Math.min(10, (hk.racha || 0) + 1);
   hk.ultGolpe = lado;
   const d = hk.disco, k = 1 + .06 * (hk.racha || 0);
@@ -3271,7 +3279,14 @@ function hkPaso(dt, ahora){
     const k = dist > paso ? paso / dist : 1, nx = m.x + dx * k, ny = m.y + dy * k;
     m.vx = (nx - m.x) / dt; m.vy = (ny - m.y) / dt; m.x = nx; m.y = ny;
   }
-  if (hk.pausa > ahora || hk.fin) return;
+  if (hk.fin) return;
+  if (hk.pausa > ahora) {
+    /* Durante el saque el disco está quieto, pero si lo tocas, se juega ya (el texto no estorba) */
+    if (hk.pausa === Infinity) return;
+    const toca = ["abajo", "arriba"].some(l => Math.hypot(hk.disco.x - hk.m[l].x, hk.disco.y - hk.m[l].y) < HK_RP + HK_RM);
+    if (!toca) return;
+    hk.pausa = 0;
+  }
   hkMoverDisco(dt, true);
 }
 function hkMoverDisco(dt, conMazos){
@@ -3281,7 +3296,7 @@ function hkMoverDisco(dt, conMazos){
   /* Mazos (antes que las paredes, para que un mazo no pueda sacar el disco de la mesa) */
   if (conMazos) for (const lado of ["abajo", "arriba"]) {
     const ch = hkChoque(d, hk.m[lado]);
-    if (ch === 2) hkGolpe(lado);
+    if (ch === 2) hkGolpe(lado, hkChoque.empuje);
     if (ch && lado === hk.lado) hk.enviarYa = true;
   }
   /* Paredes */
@@ -3416,6 +3431,7 @@ function hkRecibir(ruta, datos){
     if (soyDueno && !enMiCampo) return;
     hk.off.x += d.x - datos.x; hk.off.y += d.y - datos.y;
     d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy;
+    if ((hk.racha || 0) >= 2 && !datos.r) hk.cortada = performance.now() + 1000;
     hk.racha = datos.r || 0; hk.ultGolpe = datos.u || null;
     if (datos.saque) hk.pausa = Math.max(hk.pausa, performance.now() + 300);
     else {
@@ -3527,6 +3543,10 @@ function hkPintar(ahora){
     c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${24 + hk.racha * 2}px Inter, system-ui, sans-serif`;
     c.fillStyle = hk.racha >= 7 ? "#ff7a3d" : "rgba(255,236,170,.85)"; c.shadowColor = "#000"; c.shadowBlur = 8;
     c.fillText(`🔥 Racha x${hk.racha}`, HK_H / 2, HK_W * .9); c.restore();
+  } else if ((hk.cortada || 0) > ahora && !hk.fin) {
+    c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 26px Inter, system-ui, sans-serif";
+    c.fillStyle = "rgba(180,200,255,.85)"; c.shadowColor = "#000"; c.shadowBlur = 8;
+    c.fillText("💨 Racha cortada", HK_H / 2, HK_W * .9); c.restore();
   }
   if (hk.msg && ahora < hk.msgHasta) {
     c.save(); c.textAlign = "center"; c.textBaseline = "middle";
