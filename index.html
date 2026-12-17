@@ -3175,8 +3175,8 @@ document.getElementById("volver-mc").addEventListener("click", () => { cerrarMc(
    Online: cada uno manda la posición de su mazo, y el disco lo calcula quien lo tiene en su mitad;
    cuando cruza el centro, se lo pasa al otro. Cada uno se encarga de los goles que le meten a él.
    ===================================================================== */
-const HK_W = 500, HK_H = 1000, HK_PORT = 170, HK_RM = 34, HK_RP = 21, HK_META = 7, HK_VMAX = 2200;
-const HK_DIF = { facil:{ v:600, n:"Fácil" }, normal:{ v:1050, n:"Normal" }, dificil:{ v:1600, n:"Difícil" } };
+const HK_W = 500, HK_H = 1000, HK_PORT = 170, HK_RM = 34, HK_RP = 21, HK_META = 7, HK_VMAX = 1250;
+const HK_DIF = { facil:{ v:420, n:"Fácil" }, normal:{ v:700, n:"Normal" }, dificil:{ v:1000, n:"Difícil" } };
 const HK_COLOR = { nestor:"#ffcf4a", carla:"#ff3d6e", maquina:"#38d6ff" };
 let hk = null, hkJ = null, hkHist = {}, hkOnline = false, hkCerrar = null, hkVivo = null, hkRAF = null;
 let hkDif = "normal";
@@ -3197,7 +3197,7 @@ function hkSumarStat(gana){
   try { localStorage.setItem("salita-hockey-stats", JSON.stringify(s)); } catch(e) {}
 }
 
-function hkMazo(x, y){ return { x, y, vx:0, vy:0, tx:x, ty:y, rx:x, ry:y, rvx:0, rvy:0, vmax:3200, remoto:false }; }
+function hkMazo(x, y){ return { x, y, vx:0, vy:0, tx:x, ty:y, rx:x, ry:y, rvx:0, rvy:0, vmax:2000, remoto:false }; }
 function hkLimitar(m, lado, campo){
   const x0 = HK_RM, x1 = HK_W - HK_RM;
   const y0 = lado === "abajo" ? HK_H / 2 + HK_RM : HK_RM, y1 = lado === "abajo" ? HK_H - HK_RM : HK_H / 2 - HK_RM;
@@ -3244,7 +3244,7 @@ function hkChoque(d, m){
   const nx = dist > 0 ? dx / dist : 0, ny = dist > 0 ? dy / dist : -1;
   d.x = m.x + nx * min; d.y = m.y + ny * min;
   const vx = d.vx - m.vx, vy = d.vy - m.vy, vn = vx * nx + vy * ny;
-  if (vn < 0) { d.vx -= 1.9 * vn * nx; d.vy -= 1.9 * vn * ny; }
+  if (vn < 0) { d.vx -= 1.6 * vn * nx; d.vy -= 1.6 * vn * ny; }
   return true;
 }
 
@@ -3269,7 +3269,7 @@ function hkPaso(dt, ahora){
 function hkMoverDisco(dt, conMazos){
   const d = hk.disco;
   d.x += d.vx * dt; d.y += d.vy * dt;
-  const f = Math.pow(.72, dt); d.vx *= f; d.vy *= f;
+  const f = Math.pow(.5, dt); d.vx *= f; d.vy *= f;
   /* Mazos (antes que las paredes, para que un mazo no pueda sacar el disco de la mesa) */
   if (conMazos) for (const lado of ["abajo", "arriba"]) if (hkChoque(d, hk.m[lado]) && lado === hk.lado) hk.enviarYa = true;
   /* Paredes */
@@ -3426,7 +3426,7 @@ function hkFrame(t){
   hkGoles(ahora);
   hk.off.x *= .82; hk.off.y *= .82;
   const d = hk.disco;
-  if (Math.hypot(d.vx, d.vy) > 350) hk.estela.push({ x:d.x + hk.off.x, y:d.y + hk.off.y, v:1 });
+  if (Math.hypot(d.vx, d.vy) > 300) hk.estela.push({ x:d.x + hk.off.x, y:d.y + hk.off.y, v:1 });
   hk.estela.forEach(p => p.v -= dt * 3); hk.estela = hk.estela.filter(p => p.v > 0).slice(-24);
   if (hk.modo === "online" && !hk.fin) hkRed(ahora);
   hkPintar(ahora);
