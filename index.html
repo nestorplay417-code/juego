@@ -3235,7 +3235,7 @@ function hkSaque(lado, msg){
   hk.off.x = hk.off.y = 0; hk.estela = [];
   hk.pausa = performance.now() + 1100;
   hk.msg = msg || ""; hk.msgHasta = performance.now() + 1300;
-  hk.enviarYa = true;
+  hk.enviarYa = true; hk.racha = 0; hk.ultGolpe = null; hk.quieto = 0;
 }
 
 function hkChoque(d, m){
@@ -3245,7 +3245,15 @@ function hkChoque(d, m){
   d.x = m.x + nx * min; d.y = m.y + ny * min;
   const vx = d.vx - m.vx, vy = d.vy - m.vy, vn = vx * nx + vy * ny;
   if (vn < 0) { d.vx -= 1.6 * vn * nx; d.vy -= 1.6 * vn * ny; }
-  return true;
+  return vn < -60 ? 2 : 1;
+}
+/* Racha: cada vez que el disco va de un mazo al otro sin gol, va un poco más rápido (hasta casi el doble) */
+const hkMult = () => 1 + .08 * (hk.racha || 0);
+function hkGolpe(lado){
+  if (hk.ultGolpe && hk.ultGolpe !== lado) hk.racha = Math.min(10, (hk.racha || 0) + 1);
+  hk.ultGolpe = lado;
+  const d = hk.disco, k = 1 + .06 * (hk.racha || 0);
+  d.vx *= k; d.vy *= k;
 }
 
 function hkPaso(dt, ahora){
@@ -3271,7 +3279,11 @@ function hkMoverDisco(dt, conMazos){
   d.x += d.vx * dt; d.y += d.vy * dt;
   const f = Math.pow(.5, dt); d.vx *= f; d.vy *= f;
   /* Mazos (antes que las paredes, para que un mazo no pueda sacar el disco de la mesa) */
-  if (conMazos) for (const lado of ["abajo", "arriba"]) if (hkChoque(d, hk.m[lado]) && lado === hk.lado) hk.enviarYa = true;
+  if (conMazos) for (const lado of ["abajo", "arriba"]) {
+    const ch = hkChoque(d, hk.m[lado]);
+    if (ch === 2) hkGolpe(lado);
+    if (ch && lado === hk.lado) hk.enviarYa = true;
+  }
   /* Paredes */
   if (d.x < HK_RP) { d.x = HK_RP; d.vx = Math.abs(d.vx) * .9; }
   if (d.x > HK_W - HK_RP) { d.x = HK_W - HK_RP; d.vx = -Math.abs(d.vx) * .9; }
@@ -3290,8 +3302,38 @@ function hkMoverDisco(dt, conMazos){
       const vn = d.vx * nx + d.vy * ny; if (vn < 0) { d.vx -= 1.8 * vn * nx; d.vy -= 1.8 * vn * ny; }
     }
   }
-  const v = Math.hypot(d.vx, d.vy);
-  if (v > HK_VMAX) { d.vx *= HK_VMAX / v; d.vy *= HK_VMAX / v; }
+  /* Si un mazo aplasta el disco contra la pared, el disco se escurre a lo largo de ella */
+  if (conMazos) for (const lado of ["abajo", "arriba"]) {
+    const m = hk.m[lado], min = HK_RP + HK_RM, dx = d.x - m.x, dy = d.y - m.y;
+    if (Math.hypot(dx, dy) >= min - .5) continue;
+    if (d.x <= HK_RP + .5 || d.x >= HK_W - HK_RP - .5) {
+      const sg = dy >= 0 ? 1 : -1; d.y = m.y + sg * Math.sqrt(Math.max(0, min * min - dx * dx)); d.vy = sg * Math.max(Math.abs(d.vy), 260);
+    } else if (!enBoca && (d.y <= HK_RP + .5 || d.y >= HK_H - HK_RP - .5)) {
+      const sg = dx >= 0 ? 1 : -1; d.x = m.x + sg * Math.sqrt(Math.max(0, min * min - dy * dy)); d.vx = sg * Math.max(Math.abs(d.vx), 260);
+    }
+    /* Que al escurrirse no se salga por la esquina */
+    if (d.x < HK_RP) { d.x = HK_RP; d.vx = Math.abs(d.vx); } else if (d.x > HK_W - HK_RP) { d.x = HK_W - HK_RP; d.vx = -Math.abs(d.vx); }
+    if (Math.abs(d.x - HK_W / 2) >= HK_PORT / 2) {
+      if (d.y < HK_RP && d.y > -HK_RP * 3) { d.y = HK_RP; d.vy = Math.abs(d.vy); } else if (d.y > HK_H - HK_RP && d.y < HK_H + HK_RP * 3) { d.y = HK_H - HK_RP; d.vy = -Math.abs(d.vy); }
+    }
+  }
+  /* Colchón de aire: pegado a una pared, el disco se despega solo */
+  const borde = HK_RP + 8, emp = 320 * dt;
+  if (d.x < borde) d.vx += emp; else if (d.x > HK_W - borde) d.vx -= emp;
+  if (!enBoca) { if (d.y > 0 && d.y < borde) d.vy += emp; else if (d.y < HK_H && d.y > HK_H - borde) d.vy -= emp; }
+  /* Si se queda parado cerca de un borde o una esquina, sale hacia el centro de su campo */
+  const v0 = Math.hypot(d.vx, d.vy);
+  hk.quieto = v0 < 30 ? (hk.quieto || 0) + dt : 0;
+  if (hk.quieto > 1.2) {
+    const cerca = d.x < HK_RP + 30 || d.x > HK_W - HK_RP - 30 || d.y < HK_RP + 30 || d.y > HK_H - HK_RP - 30;
+    if (cerca) {
+      const ty = d.y < HK_H / 2 ? HK_H * .25 : HK_H * .75, ax = HK_W / 2 - d.x, ay = ty - d.y, al = Math.hypot(ax, ay) || 1;
+      d.vx = ax / al * 240; d.vy = ay / al * 240; hk.enviarYa = true;
+    }
+    hk.quieto = 0;
+  }
+  const v = Math.hypot(d.vx, d.vy), tope = HK_VMAX * hkMult();
+  if (v > tope) { d.vx *= tope / v; d.vy *= tope / v; }
   if (!isFinite(d.x) || !isFinite(d.y)) { d.x = HK_W / 2; d.y = HK_H / 2; d.vx = d.vy = 0; }
 }
 
@@ -3374,6 +3416,7 @@ function hkRecibir(ruta, datos){
     if (soyDueno && !enMiCampo) return;
     hk.off.x += d.x - datos.x; hk.off.y += d.y - datos.y;
     d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy;
+    hk.racha = datos.r || 0; hk.ultGolpe = datos.u || null;
     if (datos.saque) hk.pausa = Math.max(hk.pausa, performance.now() + 300);
     else {
       /* Lo que llega ya tiene un poco de retraso: se adelanta unos 60 ms (sin mazos) */
@@ -3408,7 +3451,7 @@ function hkRed(ahora){
   const cruza = hk.eraDueno && !dueno;
   if ((dueno && (hk.enviarYa || ahora - hk.ultDisco > 66)) || cruza) {
     hk.ultDisco = ahora; hk.enviarYa = false;
-    hkEnviar("hockey/vivo/disco", { id:hk.id, de:yo, g:hk.gol, x:+d.x.toFixed(1), y:+d.y.toFixed(1), vx:Math.round(d.vx), vy:Math.round(d.vy), saque: hk.pausa > ahora });
+    hkEnviar("hockey/vivo/disco", { id:hk.id, de:yo, g:hk.gol, x:+d.x.toFixed(1), y:+d.y.toFixed(1), vx:Math.round(d.vx), vy:Math.round(d.vy), r:hk.racha || 0, u:hk.ultGolpe || "", saque: hk.pausa > ahora });
   }
   hk.eraDueno = dueno;
 }
@@ -3480,6 +3523,11 @@ function hkPintar(ahora){
   }
   /* Mensajes (siempre derechos) */
   c.setTransform(s, 0, 0, s, 0, 0);
+  if ((hk.racha || 0) >= 2 && !hk.fin) {
+    c.save(); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 ${24 + hk.racha * 2}px Inter, system-ui, sans-serif`;
+    c.fillStyle = hk.racha >= 7 ? "#ff7a3d" : "rgba(255,236,170,.85)"; c.shadowColor = "#000"; c.shadowBlur = 8;
+    c.fillText(`🔥 Racha x${hk.racha}`, HK_H / 2, HK_W * .9); c.restore();
+  }
   if (hk.msg && ahora < hk.msgHasta) {
     c.save(); c.textAlign = "center"; c.textBaseline = "middle";
     c.font = `400 ${hk.msg.length > 14 ? 44 : 58}px "DM Serif Display", Georgia, serif`;
