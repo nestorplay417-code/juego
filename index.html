@@ -3182,7 +3182,7 @@ let hk = null, hkJ = null, hkHist = {}, hkOnline = false, hkCerrar = null, hkViv
 let hkDif = "normal";
 try { hkDif = localStorage.getItem("salita-hockey-dif") || "normal"; } catch(e) {}
 if (!HK_DIF[hkDif]) hkDif = "normal";
-const hkCv = document.getElementById("h-lienzo"), hkCtx = hkCv.getContext("2d");
+const hkCv = document.getElementById("h-lienzo"), hkCtx = hkCv.getContext("2d", { alpha:false, desynchronized:true }) || hkCv.getContext("2d");
 const hkLadoDe = q => q === "nestor" ? "abajo" : "arriba";
 const hkQuienEn = lado => lado === "abajo" ? "nestor" : "carla";
 const hkMitad = y => y > HK_H / 2 ? "abajo" : "arriba";
@@ -3531,7 +3531,7 @@ function hkFrame(t){
   const pasos = Math.max(1, Math.ceil(dt / (1 / 240)));
   for (let i = 0; i < pasos; i++) hkPaso(dt / pasos, ahora);
   hkGoles(ahora);
-  hk.off.x *= .82; hk.off.y *= .82;
+  const amort = Math.pow(.82, dt * 60); hk.off.x *= amort; hk.off.y *= amort;
   const d = hk.disco;
   if (Math.hypot(d.vx, d.vy) > 300) hk.estela.push({ x:d.x + hk.off.x, y:d.y + hk.off.y, v:1 });
   hk.estela.forEach(p => p.v -= dt * 3); hk.estela = hk.estela.filter(p => p.v > 0).slice(-24);
@@ -3543,14 +3543,33 @@ function hkColorLado(lado){
   if (hk.modo === "maquina") return lado === "abajo" ? HK_COLOR[yo] : HK_COLOR.maquina;
   return HK_COLOR[hkQuienEn(lado)];
 }
-function hkPintar(ahora){
-  /* En pantalla la mesa está tumbada: el largo (HK_H) va de izquierda a derecha y tu portería queda a la izquierda */
-  const c = hkCtx, s = hkCv.width / HK_H;
+/* ---------- Dibujo ----------
+   La mesa, con sus brillos, se pinta una sola vez en un lienzo aparte, y el disco y los mazos también (ya con su brillo).
+   En cada fotograma solo se pegan esas imágenes: así el móvil va mucho más suelto. */
+const hkCache = { clave:"", fondo:null, disco:null, mazos:{} };
+function hkLienzo(w, h){ const cv = document.createElement("canvas"); cv.width = Math.ceil(w); cv.height = Math.ceil(h); return cv; }
+function hkSprite(r, color, s){
+  const g = 26, tam = Math.ceil((r + g) * 2 * s), cv = hkLienzo(tam, tam), c = cv.getContext("2d");
+  c.scale(s, s); c.translate(r + g, r + g);
+  if (!color) {
+    c.shadowColor = "#ffe9a8"; c.shadowBlur = 20; c.fillStyle = "#fff6d6"; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+    c.shadowBlur = 0; c.fillStyle = "rgba(200,170,90,.55)"; c.beginPath(); c.arc(0, 0, r * .55, 0, Math.PI * 2); c.fill();
+  } else {
+    c.shadowColor = color; c.shadowBlur = 22; c.strokeStyle = color; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, r - 4, 0, Math.PI * 2); c.stroke();
+    c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(0, 0, r - 8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = color; c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fill();
+  }
+  return { cv, lado: tam / s };
+}
+function hkPrepararDibujo(s){
+  const ca = hkColorLado("abajo"), cb = hkColorLado("arriba"), clave = [hkCv.width, hkCv.height, ca, cb, hk.lado].join("|");
+  if (hkCache.clave === clave) return;
+  hkCache.clave = clave;
+  const f = hkLienzo(hkCv.width, hkCv.height), c = f.getContext("2d");
   c.setTransform(s, 0, 0, s, 0, 0);
   c.fillStyle = "#05070d"; c.fillRect(0, 0, HK_H, HK_W);
   c.transform(0, 1, -1, 0, HK_H, 0);
   if (hk.lado === "arriba") c.transform(-1, 0, 0, -1, HK_W, HK_H);
-  const ca = hkColorLado("abajo"), cb = hkColorLado("arriba");
   /* Rejilla suave */
   c.strokeStyle = "rgba(255,255,255,.035)"; c.lineWidth = 1;
   for (let x = 40; x < HK_W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, HK_H); c.stroke(); }
@@ -3571,20 +3590,26 @@ function hkPintar(ahora){
   pared(cb, [[p1, 3], [HK_W - 3, 3], [HK_W - 3, HK_H / 2 - 4]]);
   pared(ca, [[p0, HK_H - 3], [3, HK_H - 3], [3, HK_H / 2 + 4]]);
   pared(ca, [[p1, HK_H - 3], [HK_W - 3, HK_H - 3], [HK_W - 3, HK_H / 2 + 4]]);
-  /* Estela y disco */
-  hk.estela.forEach(p => { c.fillStyle = `rgba(255,236,170,${p.v * .35})`; c.beginPath(); c.arc(p.x, p.y, HK_RP * p.v * .8, 0, Math.PI * 2); c.fill(); });
-  const d = hk.disco, dx = d.x + hk.off.x, dy = d.y + hk.off.y;
-  c.save(); c.shadowColor = "#ffe9a8"; c.shadowBlur = 20;
-  c.fillStyle = "#fff6d6"; c.beginPath(); c.arc(dx, dy, HK_RP, 0, Math.PI * 2); c.fill(); c.restore();
-  c.fillStyle = "rgba(200,170,90,.55)"; c.beginPath(); c.arc(dx, dy, HK_RP * .55, 0, Math.PI * 2); c.fill();
-  /* Mazos */
-  for (const lado of ["abajo", "arriba"]) {
-    const m = hk.m[lado], col = hkColorLado(lado);
-    c.save(); c.shadowColor = col; c.shadowBlur = 22;
-    c.strokeStyle = col; c.lineWidth = 7; c.beginPath(); c.arc(m.x, m.y, HK_RM - 4, 0, Math.PI * 2); c.stroke(); c.restore();
-    c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(m.x, m.y, HK_RM - 8, 0, Math.PI * 2); c.fill();
-    c.fillStyle = col; c.beginPath(); c.arc(m.x, m.y, 7, 0, Math.PI * 2); c.fill();
+  hkCache.fondo = f;
+  hkCache.disco = hkSprite(HK_RP, null, s);
+  hkCache.mazos = { abajo: hkSprite(HK_RM, ca, s), arriba: hkSprite(HK_RM, cb, s) };
+}
+/* De la mesa a la pantalla (la mesa está tumbada; Carla la ve girada) */
+const hkPantalla = (x, y) => hk.lado === "arriba" ? [y, HK_W - x] : [HK_H - y, x];
+function hkPintar(ahora){
+  const c = hkCtx, s = hkCv.width / HK_H;
+  hkPrepararDibujo(s);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(hkCache.fondo, 0, 0);
+  c.setTransform(s, 0, 0, s, 0, 0);
+  /* Estela */
+  for (const p of hk.estela) {
+    const [X, Y] = hkPantalla(p.x, p.y);
+    c.fillStyle = `rgba(255,236,170,${p.v * .35})`; c.beginPath(); c.arc(X, Y, HK_RP * p.v * .8, 0, Math.PI * 2); c.fill();
   }
+  const pega = (sp, x, y) => { const [X, Y] = hkPantalla(x, y); c.drawImage(sp.cv, X - sp.lado / 2, Y - sp.lado / 2, sp.lado, sp.lado); };
+  pega(hkCache.disco, hk.disco.x + hk.off.x, hk.disco.y + hk.off.y);
+  for (const lado of ["abajo", "arriba"]) pega(hkCache.mazos[lado], hk.m[lado].x, hk.m[lado].y);
   /* Mensajes (siempre derechos) */
   c.setTransform(s, 0, 0, s, 0, 0);
   if ((hk.racha || 0) >= 2 && !hk.fin) {
