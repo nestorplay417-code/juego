@@ -273,6 +273,15 @@ body.ancho main{max-width:980px}
 .mc-puntos span{width:10px;height:10px;border-radius:50%;background:rgba(246,238,221,.2)}
 .mc-puntos span.on{background:var(--oro)}
 
+/* Hockey de aire */
+.h-bloque{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;background:rgba(246,238,221,.08);border:1px solid rgba(246,238,221,.18);border-radius:14px;padding:14px}
+.h-bloque .regla{margin-top:0}
+.h-marcador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,380px);font-weight:800;gap:8px}
+.h-marcador span:first-child{text-align:left}.h-marcador span:last-child{text-align:right}
+.h-goles{font-family:var(--display);font-size:2rem;color:var(--oro);font-variant-numeric:tabular-nums}
+#h-lienzo{width:min(100%,calc((100vh - 230px) * .5625),400px);aspect-ratio:9/16;height:auto;border-radius:18px;background:#05070d;
+  touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -331,6 +340,10 @@ body.ancho main{max-width:980px}
     <button class="tarjeta-juego" id="ir-simon">
       <span class="ico">🧠</span>
       <span><strong>Memoria de colores</strong><span>Rojo, rojo-azul, rojo-azul-rojo… Repite la secuencia de memoria. Gana quien llegue más lejos.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-hockey">
+      <span class="ico">🏒</span>
+      <span><strong>Hockey de aire</strong><span>Mesa de neón: mueve tu mazo con el dedo y mete el disco. Contra la máquina u online.</span></span>
     </button>
     <button class="enlace" id="cambiar">No soy <span id="yo-nombre"></span>, cambiar jugador</button>
   </section>
@@ -674,6 +687,50 @@ body.ancho main{max-width:980px}
       <button class="boton sec" id="mc-reset" hidden>Empezar de nuevo</button>
     </div>
     <div class="error" id="mc-error"></div>
+  </section>
+
+  <!-- 12. Hockey de aire -->
+  <section class="pantalla" id="p-hockey">
+    <div class="barra">
+      <button class="volver" id="volver-h">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Hockey de aire</h2>
+    <div class="regla" id="h-vic"></div>
+    <div id="h-menu" class="zona">
+      <p class="sub">Mueve tu mazo con el dedo y mete el disco en la portería de arriba. Gana quien llegue antes a 7 goles.</p>
+      <div class="h-bloque">
+        <div class="q-tit">Contra la máquina</div>
+        <div class="chips" id="h-difs">
+          <button class="chip" data-hdif="facil">Fácil</button>
+          <button class="chip" data-hdif="normal">Normal</button>
+          <button class="chip" data-hdif="dificil">Difícil</button>
+        </div>
+        <button class="boton" id="h-maquina">Jugar contra la máquina</button>
+        <div class="regla" id="h-stats"></div>
+      </div>
+      <div class="h-bloque">
+        <div class="q-tit">Online</div>
+        <button class="boton" id="h-online"></button>
+        <div class="regla">Los dos tienen que entrar a la vez. Según la conexión, puede ir con algo de retraso.</div>
+      </div>
+    </div>
+    <div id="h-espera" class="zona" hidden>
+      <p class="sub" id="h-espera-txt"></p>
+      <div class="estado" id="h-estado-espera"></div>
+      <button class="boton sec" id="h-cancelar">Cancelar</button>
+    </div>
+    <div id="h-juego" class="zona" hidden>
+      <div class="h-marcador">
+        <span id="h-yo"></span><span class="h-goles" id="h-goles">0 · 0</span><span id="h-el"></span>
+      </div>
+      <canvas id="h-lienzo" width="720" height="1280" aria-label="Mesa de hockey de aire"></canvas>
+      <div class="acciones">
+        <button class="boton" id="h-otra" hidden>Otra partida</button>
+        <button class="boton sec" id="h-salir">Salir de la partida</button>
+      </div>
+    </div>
+    <div class="error" id="h-error"></div>
   </section>
 
 </main>
@@ -3102,6 +3159,442 @@ function abrirMc(){ ir("p-simon"); mcj = null; mcId = null; mcRonda = 0; mcPaso 
 function cerrarMc(){ if (mcCerrar) mcCerrar(); mcCerrar = null; mcParar(); pararPresencia(); }
 document.getElementById("ir-simon").addEventListener("click", abrirMc);
 document.getElementById("volver-mc").addEventListener("click", () => { cerrarMc(); abrirMenu(); });
+
+/* =====================================================================
+   HOCKEY DE AIRE
+   Mesa vertical. En el "mundo", abajo está Néstor y arriba el otro (contra la máquina: tú abajo, la máquina arriba).
+   Carla ve la mesa girada, así que siempre juega desde abajo.
+   Online: cada uno manda la posición de su mazo, y el disco lo calcula quien lo tiene en su mitad;
+   cuando cruza el centro, se lo pasa al otro. Cada uno se encarga de los goles que le meten a él.
+   ===================================================================== */
+const HK_W = 360, HK_H = 640, HK_PORT = 130, HK_RM = 26, HK_RP = 16, HK_META = 7, HK_VMAX = 1500;
+const HK_DIF = { facil:{ v:430, n:"Fácil" }, normal:{ v:760, n:"Normal" }, dificil:{ v:1150, n:"Difícil" } };
+const HK_COLOR = { nestor:"#ffcf4a", carla:"#ff3d6e", maquina:"#38d6ff" };
+let hk = null, hkJ = null, hkHist = {}, hkOnline = false, hkCerrar = null, hkVivo = null, hkRAF = null;
+let hkDif = "normal";
+try { hkDif = localStorage.getItem("salita-hockey-dif") || "normal"; } catch(e) {}
+if (!HK_DIF[hkDif]) hkDif = "normal";
+const hkCv = document.getElementById("h-lienzo"), hkCtx = hkCv.getContext("2d");
+const hkLadoDe = q => q === "nestor" ? "abajo" : "arriba";
+const hkQuienEn = lado => lado === "abajo" ? "nestor" : "carla";
+const hkMitad = y => y > HK_H / 2 ? "abajo" : "arriba";
+const hkOtroLado = l => l === "abajo" ? "arriba" : "abajo";
+
+/* Estadísticas contra la máquina (solo en este móvil) */
+function hkStats(){ try { return JSON.parse(localStorage.getItem("salita-hockey-stats") || "{}"); } catch(e) { return {}; } }
+function hkSumarStat(gana){
+  const s = hkStats(), k = s[hkDif] || { g:0, p:0 };
+  if (gana) k.g++; else k.p++;
+  s[hkDif] = k;
+  try { localStorage.setItem("salita-hockey-stats", JSON.stringify(s)); } catch(e) {}
+}
+
+function hkMazo(x, y){ return { x, y, vx:0, vy:0, tx:x, ty:y, rx:x, ry:y, rvx:0, rvy:0, vmax:3200, remoto:false }; }
+function hkLimitar(m, lado, campo){
+  const x0 = HK_RM, x1 = HK_W - HK_RM;
+  const y0 = lado === "abajo" ? HK_H / 2 + HK_RM : HK_RM, y1 = lado === "abajo" ? HK_H - HK_RM : HK_H / 2 - HK_RM;
+  m[campo[0]] = Math.min(x1, Math.max(x0, m[campo[0]]));
+  m[campo[1]] = Math.min(y1, Math.max(y0, m[campo[1]]));
+}
+
+function hkEmpezar(modo, j){
+  const lado = modo === "online" ? hkLadoDe(yo) : "abajo";
+  hk = {
+    modo, id: j ? j.id : "local" + Date.now(), lado,
+    disco:{ x:HK_W / 2, y:HK_H / 2, vx:0, vy:0 },
+    m:{ abajo:hkMazo(HK_W / 2, HK_H - 70), arriba:hkMazo(HK_W / 2, 70) },
+    goles:{ abajo:0, arriba:0 }, gol: j ? (j.gol || 0) : 0, golEnviado:-1,
+    pausa:0, msg:"", msgHasta:0, off:{ x:0, y:0 }, estela:[], fin:false, ganador:null,
+    tPrev:0, ultMazo:0, ultDisco:0, eraDueno:false, enviarYa:false, iaT:0
+  };
+  if (modo === "online") {
+    const el = hk.m[hkOtroLado(lado)]; el.remoto = true;
+    const mj = j.marcador || {};
+    hk.goles = { abajo: mj.nestor || 0, arriba: mj.carla || 0 };
+    hkSaque(hkLadoDe(j.saque || "nestor"), "¡A jugar!");
+    hkAbrirVivo();
+  } else {
+    hkSaque(alAzar(2) ? "abajo" : "arriba", "¡A jugar!");
+  }
+  hkPintarMarcador();
+  if (!hkRAF) hkRAF = requestAnimationFrame(hkFrame);
+}
+
+/* Pone el disco parado en la mitad de quien saca */
+function hkSaque(lado, msg){
+  const d = hk.disco;
+  d.x = HK_W / 2; d.y = lado === "abajo" ? HK_H * .72 : HK_H * .28; d.vx = d.vy = 0;
+  hk.off.x = hk.off.y = 0; hk.estela = [];
+  hk.pausa = performance.now() + 1100;
+  hk.msg = msg || ""; hk.msgHasta = performance.now() + 1300;
+  hk.enviarYa = true;
+}
+
+function hkChoque(d, m){
+  const dx = d.x - m.x, dy = d.y - m.y, dist = Math.hypot(dx, dy), min = HK_RP + HK_RM;
+  if (dist >= min) return false;
+  const nx = dist > 0 ? dx / dist : 0, ny = dist > 0 ? dy / dist : -1;
+  d.x = m.x + nx * min; d.y = m.y + ny * min;
+  const vx = d.vx - m.vx, vy = d.vy - m.vy, vn = vx * nx + vy * ny;
+  if (vn < 0) { d.vx -= 1.9 * vn * nx; d.vy -= 1.9 * vn * ny; }
+  return true;
+}
+
+function hkPaso(dt, ahora){
+  const d = hk.disco;
+  for (const lado of ["abajo", "arriba"]) {
+    const m = hk.m[lado];
+    if (m.remoto) {
+      /* El mazo del otro llega a saltos: se acerca suave a la última posición recibida */
+      const k = Math.min(1, dt * 18), nx = m.x + (m.rx - m.x) * k, ny = m.y + (m.ry - m.y) * k;
+      m.vx = m.rvx; m.vy = m.rvy; m.x = nx; m.y = ny;
+      continue;
+    }
+    hkLimitar(m, lado, ["tx", "ty"]);
+    const dx = m.tx - m.x, dy = m.ty - m.y, dist = Math.hypot(dx, dy), paso = m.vmax * dt;
+    const k = dist > paso ? paso / dist : 1, nx = m.x + dx * k, ny = m.y + dy * k;
+    m.vx = (nx - m.x) / dt; m.vy = (ny - m.y) / dt; m.x = nx; m.y = ny;
+  }
+  if (hk.pausa > ahora || hk.fin) return;
+  hkMoverDisco(dt, true);
+}
+function hkMoverDisco(dt, conMazos){
+  const d = hk.disco;
+  d.x += d.vx * dt; d.y += d.vy * dt;
+  const f = Math.pow(.72, dt); d.vx *= f; d.vy *= f;
+  /* Mazos (antes que las paredes, para que un mazo no pueda sacar el disco de la mesa) */
+  if (conMazos) for (const lado of ["abajo", "arriba"]) if (hkChoque(d, hk.m[lado]) && lado === hk.lado) hk.enviarYa = true;
+  /* Paredes */
+  if (d.x < HK_RP) { d.x = HK_RP; d.vx = Math.abs(d.vx) * .9; }
+  if (d.x > HK_W - HK_RP) { d.x = HK_W - HK_RP; d.vx = -Math.abs(d.vx) * .9; }
+  const enBoca = Math.abs(d.x - HK_W / 2) < HK_PORT / 2;
+  if (!enBoca) {
+    if (d.y < HK_RP && d.y > -HK_RP) { d.y = HK_RP; d.vy = Math.abs(d.vy) * .9; }
+    if (d.y > HK_H - HK_RP && d.y < HK_H + HK_RP) { d.y = HK_H - HK_RP; d.vy = -Math.abs(d.vy) * .9; }
+  }
+  /* Dentro de la portería no se puede salir por los lados */
+  if ((d.y < 0 || d.y > HK_H) && !enBoca) d.x = Math.min(HK_W / 2 + HK_PORT / 2 - 1, Math.max(HK_W / 2 - HK_PORT / 2 + 1, d.x));
+  /* Postes */
+  for (const px of [HK_W / 2 - HK_PORT / 2, HK_W / 2 + HK_PORT / 2]) for (const py of [0, HK_H]) {
+    const dx = d.x - px, dy = d.y - py, dd = Math.hypot(dx, dy);
+    if (dd < HK_RP && dd > 0) {
+      const nx = dx / dd, ny = dy / dd; d.x = px + nx * HK_RP; d.y = py + ny * HK_RP;
+      const vn = d.vx * nx + d.vy * ny; if (vn < 0) { d.vx -= 1.8 * vn * nx; d.vy -= 1.8 * vn * ny; }
+    }
+  }
+  const v = Math.hypot(d.vx, d.vy);
+  if (v > HK_VMAX) { d.vx *= HK_VMAX / v; d.vy *= HK_VMAX / v; }
+  if (!isFinite(d.x) || !isFinite(d.y)) { d.x = HK_W / 2; d.y = HK_H / 2; d.vx = d.vy = 0; }
+}
+
+/* La máquina: defiende su portería y ataca cuando el disco está en su campo */
+function hkIA(ahora){
+  const m = hk.m.arriba, d = hk.disco;
+  m.vmax = HK_DIF[hkDif].v;
+  if (ahora < hk.iaT) return;
+  hk.iaT = ahora + (hkDif === "facil" ? 140 : hkDif === "normal" ? 70 : 30);
+  let tx, ty;
+  if (d.y < HK_H / 2 + 20 && hk.pausa < ahora) {
+    if (m.y < d.y - 6) {
+      /* Está por encima del disco: le pega hacia tu portería */
+      const gx = HK_W / 2 + (Math.random() - .5) * HK_PORT * .7, gy = HK_H;
+      const ax = gx - d.x, ay = gy - d.y, al = Math.hypot(ax, ay) || 1;
+      tx = d.x + ax / al * 30; ty = d.y + ay / al * 30;
+    } else {
+      /* Está por debajo: da la vuelta para no meterse gol */
+      tx = d.x + (d.x < HK_W / 2 ? 50 : -50); ty = d.y - 50;
+    }
+  } else {
+    tx = HK_W / 2 + (d.x - HK_W / 2) * .5; ty = 62;
+  }
+  if (hkDif === "facil") { tx += (Math.random() - .5) * 40; ty += (Math.random() - .5) * 30; }
+  m.tx = tx; m.ty = ty;
+}
+
+function hkGoles(ahora){
+  const d = hk.disco;
+  let encaja = null;
+  if (d.y < -HK_RP) encaja = "arriba"; else if (d.y > HK_H + HK_RP) encaja = "abajo";
+  if (!encaja || hk.fin) return;
+  const marca = hkOtroLado(encaja);
+  if (hk.modo === "maquina") {
+    hk.goles[marca]++;
+    hkPintarMarcador();
+    if (hk.goles[marca] >= HK_META) {
+      hk.fin = true; hk.ganador = marca; d.vx = d.vy = 0;
+      hkSumarStat(marca === "abajo");
+      hk.msg = marca === "abajo" ? "¡HAS GANADO!" : "Gana la máquina"; hk.msgHasta = Infinity;
+      pintarHk();
+    } else hkSaque(encaja, marca === "abajo" ? "¡GOL!" : "Gol de la máquina");
+    return;
+  }
+  /* Online: el gol lo apunta a quien se lo meten (es quien lleva el disco en ese momento) */
+  d.vx = d.vy = 0; d.y = encaja === "arriba" ? -HK_RP - 1 : HK_H + HK_RP + 1;
+  /* Si parece gol en la portería del otro, se espera a que él lo confirme (o corrija el disco) */
+  if (encaja !== hk.lado) return;
+  hk.pausa = Infinity;
+  if (!hkJ || hk.golEnviado === hk.gol || ahora < (hk.golReintento || 0)) return;
+  hk.golEnviado = hk.gol;
+  const q = hkQuienEn(marca), n = ((hkJ.marcador || {})[q] || 0) + 1;
+  const cambios = { [`marcador/${q}`]: n, gol: (hkJ.gol || 0) + 1, saque: yo };
+  if (n >= HK_META) { cambios.fase = "fin"; cambios.ganador = q; }
+  parchear("hockey/juego", cambios).then(recargarHk).catch(() => { if (hk) { hk.golEnviado = -1; hk.golReintento = performance.now() + 1500; } verError("h-error", true); });
+}
+
+/* ---------- Red (solo online) ---------- */
+const hkCola = {};
+function hkEnviar(ruta, datos){
+  /* Un envío a la vez por ruta; si llega otro mientras tanto, se manda solo el último */
+  const e = hkCola[ruta] || (hkCola[ruta] = { ocupado:false, pendiente:null });
+  if (e.ocupado) { e.pendiente = datos; return; }
+  e.ocupado = true;
+  fetch(`${BASE}/${ruta}.json`, { method:"PUT", body: JSON.stringify(datos) }).catch(() => {}).finally(() => {
+    e.ocupado = false;
+    if (e.pendiente) { const p = e.pendiente; e.pendiente = null; hkEnviar(ruta, p); }
+  });
+}
+function hkRecibir(ruta, datos){
+  if (!hk || hk.modo !== "online" || !datos) return;
+  if (ruta === "/") { ["nestor", "carla", "disco"].forEach(k => { if (datos[k]) hkRecibir("/" + k, datos[k]); }); return; }
+  const k = ruta.split("/")[1];
+  if (k === otro(yo) && datos.id === hk.id) {
+    const m = hk.m[hkOtroLado(hk.lado)];
+    m.rx = datos.x; m.ry = datos.y; m.rvx = datos.vx || 0; m.rvy = datos.vy || 0;
+  }
+  if (k === "disco" && datos.de !== yo && datos.id === hk.id && datos.g === hk.gol && hk.pausa !== Infinity) {
+    const d = hk.disco, soyDueno = hkMitad(d.y) === hk.lado, enMiCampo = hkMitad(datos.y) === hk.lado;
+    if (soyDueno && !enMiCampo) return;
+    hk.off.x += d.x - datos.x; hk.off.y += d.y - datos.y;
+    d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy;
+    if (datos.saque) hk.pausa = Math.max(hk.pausa, performance.now() + 300);
+    else {
+      /* Lo que llega ya tiene un poco de retraso: se adelanta unos 60 ms (sin mazos) */
+      for (let i = 0; i < 12; i++) hkMoverDisco(.005, false);
+      hk.off.x += datos.x - d.x; hk.off.y += datos.y - d.y;
+      if (hkMitad(d.y) === hk.lado && hkMitad(datos.y) !== hk.lado) { d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy; hk.off.x = hk.off.y = 0; }
+    }
+  }
+}
+function hkAbrirVivo(){
+  if (hkVivo || !("EventSource" in window)) return;
+  hkVivo = new EventSource(`${BASE}/hockey/vivo.json`);
+  const leerEv = (e, parche) => {
+    try {
+      const x = JSON.parse(e.data);
+      if (parche && x.path === "/") Object.keys(x.data || {}).forEach(k => hkRecibir("/" + k, x.data[k]));
+      else hkRecibir(x.path, x.data);
+    } catch(err) {}
+  };
+  hkVivo.addEventListener("put", e => leerEv(e, false));
+  hkVivo.addEventListener("patch", e => leerEv(e, true));
+}
+function hkCerrarVivo(){ if (hkVivo) { hkVivo.close(); hkVivo = null; } }
+
+function hkRed(ahora){
+  const d = hk.disco, mio = hk.m[hk.lado];
+  if (ahora - hk.ultMazo > 70) {
+    hk.ultMazo = ahora;
+    hkEnviar(`hockey/vivo/${yo}`, { id:hk.id, x:Math.round(mio.x), y:Math.round(mio.y), vx:Math.round(mio.vx), vy:Math.round(mio.vy) });
+  }
+  const dueno = hkMitad(d.y) === hk.lado && hk.pausa !== Infinity;
+  const cruza = hk.eraDueno && !dueno;
+  if ((dueno && (hk.enviarYa || ahora - hk.ultDisco > 66)) || cruza) {
+    hk.ultDisco = ahora; hk.enviarYa = false;
+    hkEnviar("hockey/vivo/disco", { id:hk.id, de:yo, g:hk.gol, x:+d.x.toFixed(1), y:+d.y.toFixed(1), vx:Math.round(d.vx), vy:Math.round(d.vy), saque: hk.pausa > ahora });
+  }
+  hk.eraDueno = dueno;
+}
+
+/* ---------- Bucle ---------- */
+function hkFrame(t){
+  hkRAF = requestAnimationFrame(hkFrame);
+  if (!hk || document.getElementById("h-juego").hidden) return;
+  const dt = Math.min(.05, hk.tPrev ? (t - hk.tPrev) / 1000 : 1 / 60); hk.tPrev = t;
+  const ahora = performance.now();
+  if (hk.modo === "maquina" && !hk.fin) hkIA(ahora);
+  const pasos = Math.max(1, Math.ceil(dt / (1 / 240)));
+  for (let i = 0; i < pasos; i++) hkPaso(dt / pasos, ahora);
+  hkGoles(ahora);
+  hk.off.x *= .82; hk.off.y *= .82;
+  const d = hk.disco;
+  if (Math.hypot(d.vx, d.vy) > 250) hk.estela.push({ x:d.x + hk.off.x, y:d.y + hk.off.y, v:1 });
+  hk.estela.forEach(p => p.v -= dt * 3); hk.estela = hk.estela.filter(p => p.v > 0).slice(-24);
+  if (hk.modo === "online" && !hk.fin) hkRed(ahora);
+  hkPintar(ahora);
+}
+
+function hkColorLado(lado){
+  if (hk.modo === "maquina") return lado === "abajo" ? HK_COLOR[yo] : HK_COLOR.maquina;
+  return HK_COLOR[hkQuienEn(lado)];
+}
+function hkPintar(ahora){
+  const c = hkCtx, s = hkCv.width / HK_W;
+  c.setTransform(s, 0, 0, s, 0, 0);
+  c.fillStyle = "#05070d"; c.fillRect(0, 0, HK_W, HK_H);
+  if (hk.lado === "arriba") { c.translate(HK_W, HK_H); c.rotate(Math.PI); }
+  const ca = hkColorLado("abajo"), cb = hkColorLado("arriba");
+  /* Rejilla suave */
+  c.strokeStyle = "rgba(255,255,255,.035)"; c.lineWidth = 1;
+  for (let x = 30; x < HK_W; x += 30) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, HK_H); c.stroke(); }
+  for (let y = 30; y < HK_H; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(HK_W, y); c.stroke(); }
+  /* Líneas de la mesa */
+  c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, HK_H / 2); c.lineTo(HK_W, HK_H / 2); c.stroke();
+  c.beginPath(); c.arc(HK_W / 2, HK_H / 2, 52, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.arc(HK_W / 2, 0, 78, 0, Math.PI); c.stroke();
+  c.beginPath(); c.arc(HK_W / 2, HK_H, 78, Math.PI, Math.PI * 2); c.stroke();
+  /* Paredes de neón: cada mitad del color de su jugador */
+  const pared = (color, pts) => {
+    c.save(); c.strokeStyle = color; c.lineWidth = 5; c.lineCap = "round"; c.shadowColor = color; c.shadowBlur = 14;
+    c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore();
+  };
+  const p0 = HK_W / 2 - HK_PORT / 2, p1 = HK_W / 2 + HK_PORT / 2;
+  pared(cb, [[p0, 3], [3, 3], [3, HK_H / 2 - 4]]);
+  pared(cb, [[p1, 3], [HK_W - 3, 3], [HK_W - 3, HK_H / 2 - 4]]);
+  pared(ca, [[p0, HK_H - 3], [3, HK_H - 3], [3, HK_H / 2 + 4]]);
+  pared(ca, [[p1, HK_H - 3], [HK_W - 3, HK_H - 3], [HK_W - 3, HK_H / 2 + 4]]);
+  /* Estela y disco */
+  hk.estela.forEach(p => { c.fillStyle = `rgba(255,236,170,${p.v * .35})`; c.beginPath(); c.arc(p.x, p.y, HK_RP * p.v * .8, 0, Math.PI * 2); c.fill(); });
+  const d = hk.disco, dx = d.x + hk.off.x, dy = d.y + hk.off.y;
+  c.save(); c.shadowColor = "#ffe9a8"; c.shadowBlur = 20;
+  c.fillStyle = "#fff6d6"; c.beginPath(); c.arc(dx, dy, HK_RP, 0, Math.PI * 2); c.fill(); c.restore();
+  c.fillStyle = "rgba(200,170,90,.55)"; c.beginPath(); c.arc(dx, dy, HK_RP * .55, 0, Math.PI * 2); c.fill();
+  /* Mazos */
+  for (const lado of ["abajo", "arriba"]) {
+    const m = hk.m[lado], col = hkColorLado(lado);
+    c.save(); c.shadowColor = col; c.shadowBlur = 22;
+    c.strokeStyle = col; c.lineWidth = 7; c.beginPath(); c.arc(m.x, m.y, HK_RM - 4, 0, Math.PI * 2); c.stroke(); c.restore();
+    c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.arc(m.x, m.y, HK_RM - 8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = col; c.beginPath(); c.arc(m.x, m.y, 7, 0, Math.PI * 2); c.fill();
+  }
+  /* Mensajes (siempre derechos) */
+  c.setTransform(s, 0, 0, s, 0, 0);
+  if (hk.msg && ahora < hk.msgHasta) {
+    c.save(); c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `400 ${hk.msg.length > 14 ? 30 : 40}px "DM Serif Display", Georgia, serif`;
+    c.shadowColor = "#000"; c.shadowBlur = 12; c.fillStyle = "#fff6d6";
+    c.fillText(hk.msg, HK_W / 2, HK_H / 2 - 70);
+    c.restore();
+  }
+}
+
+function hkPintarMarcador(){
+  if (!hk) return;
+  const miLado = hk.lado, suLado = hkOtroLado(miLado);
+  const nomEl = hk.modo === "maquina" ? `Máquina 🤖 (${HK_DIF[hkDif].n})` : `${JUG[otro(yo)].nombre} ${JUG[otro(yo)].ficha}`;
+  document.getElementById("h-yo").textContent = `Tú ${JUG[yo].ficha}`;
+  document.getElementById("h-el").textContent = nomEl;
+  document.getElementById("h-goles").textContent = `${hk.goles[miLado]} · ${hk.goles[suLado]}`;
+}
+
+/* El mazo sigue el dedo (un poco por encima, para que se vea) */
+function hkPuntero(e){
+  if (!hk) return;
+  e.preventDefault();
+  const r = hkCv.getBoundingClientRect();
+  let x = (e.clientX - r.left) / r.width * HK_W, y = (e.clientY - r.top) / r.height * HK_H;
+  if (e.pointerType === "touch") y -= 22;
+  if (hk.lado === "arriba") { x = HK_W - x; y = HK_H - y; }
+  const m = hk.m[hk.lado]; m.tx = x; m.ty = y;
+}
+hkCv.addEventListener("pointerdown", e => { try { hkCv.setPointerCapture(e.pointerId); } catch(err) {} hkPuntero(e); });
+hkCv.addEventListener("pointermove", hkPuntero);
+
+/* ---------- Partida online (estado lento en Firebase) ---------- */
+async function recargarHk(){
+  try {
+    const t = (await leer("hockey/juego")) || null;
+    hkHist = (await leer("hockey/historial")) || {};
+    hkJ = t && t.id ? t : null;
+    verError("h-error", false); pintarHk();
+  } catch(e) { verError("h-error", true); }
+}
+
+function pintarHk(){
+  const v = contarVictorias(hkHist), st = hkStats()[hkDif] || { g:0, p:0 };
+  document.getElementById("h-vic").textContent = `Online: Néstor ${v.nestor} · Carla ${v.carla}`;
+  document.getElementById("h-stats").textContent = `En ${HK_DIF[hkDif].n.toLowerCase()}: ${st.g} ganadas · ${st.p} perdidas`;
+  document.querySelectorAll("[data-hdif]").forEach(b => { b.classList.toggle("on", b.dataset.hdif === hkDif); b.setAttribute("aria-pressed", b.dataset.hdif === hkDif); });
+  document.getElementById("h-online").textContent = `Jugar contra ${JUG[otro(yo)].nombre}`;
+  const ver = z => ["h-menu", "h-espera", "h-juego"].forEach(x => document.getElementById(x).hidden = x !== z);
+  const otra = document.getElementById("h-otra");
+
+  if (hk && hk.modo === "maquina") { ver("h-juego"); otra.hidden = !hk.fin; hkPintarMarcador(); return; }
+  if (!hkOnline || !hkJ) { ver("h-menu"); return; }
+
+  const j = hkJ, el = otro(yo), nomEl = JUG[el].nombre;
+  if (j.fase === "espera") {
+    ver("h-espera");
+    const listos = j.listos || {}, elListo = listos[el] === j.id;
+    document.getElementById("h-espera-txt").textContent = `Dile a ${nomEl} que entre en Hockey de aire y pulse "Jugar contra ${JUG[yo].nombre}".`;
+    document.getElementById("h-estado-espera").textContent = elListo ? "¡Ya está!" : `Esperando a ${nomEl}…`;
+    if (listos[yo] === j.id && elListo) {
+      const saque = parseInt(j.id.slice(1), 10) % 2 ? "carla" : "nestor";
+      parchear("hockey/juego", { fase:"jugando", saque, gol:0, marcador:{ nestor:0, carla:0 } }).then(recargarHk).catch(() => {});
+    }
+    return;
+  }
+
+  ver("h-juego");
+  if (!hk || hk.id !== j.id) hkEmpezar("online", j);
+  const mj = j.marcador || {};
+  hk.goles = { abajo: mj.nestor || 0, arriba: mj.carla || 0 };
+  if ((j.gol || 0) > hk.gol) {
+    hk.gol = j.gol || 0; hk.golEnviado = -1;
+    const marcoQ = otro(j.saque);
+    if (j.fase !== "fin") hkSaque(hkLadoDe(j.saque), marcoQ === yo ? "¡GOL!" : `Gol de ${JUG[marcoQ].nombre}`);
+  }
+  if (j.fase === "fin" && !hk.fin) {
+    hk.fin = true; hk.ganador = j.ganador; hk.disco.vx = hk.disco.vy = 0;
+    hk.msg = j.ganador === yo ? "¡HAS GANADO!" : `Gana ${JUG[j.ganador].nombre}`; hk.msgHasta = Infinity;
+    escribir(`hockey/historial/${j.id}`, j.ganador).catch(() => {});
+  }
+  otra.hidden = !hk.fin;
+  hkPintarMarcador();
+}
+
+async function hkJugarOnline(){
+  hkOnline = true;
+  try {
+    await recargarHk();
+    const reciente = hkJ && Date.now() - parseInt(hkJ.id.slice(1), 10) < 20 * 60 * 1000;
+    if (hkJ && reciente && hkJ.fase === "espera") await escribir(`hockey/juego/listos/${yo}`, hkJ.id);
+    else if (!(hkJ && reciente && hkJ.fase === "jugando")) {
+      const id = "h" + Date.now();
+      await escribir("hockey/juego", { id, fase:"espera", listos:{ [yo]: id } });
+    }
+  } catch(e) { verError("h-error", true); }
+  recargarHk();
+}
+async function hkRevancha(){
+  if (hk && hk.modo === "maquina") { hkEmpezar("maquina"); pintarHk(); return; }
+  hk = null; hkCerrarVivo();
+  try { const id = "h" + Date.now(); await escribir("hockey/juego", { id, fase:"espera", listos:{ [yo]: id } }); } catch(e) { verError("h-error", true); }
+  recargarHk();
+}
+function hkSalirPartida(){
+  if (hk && hk.modo === "online" && hkJ && hkJ.fase !== "fin") parchear("hockey/juego", { fase:"fin", ganador: otro(yo) }).catch(() => {});
+  hk = null; hkOnline = false; hkCerrarVivo(); pintarHk();
+}
+
+document.querySelectorAll("[data-hdif]").forEach(b => b.addEventListener("click", () => {
+  hkDif = b.dataset.hdif;
+  try { localStorage.setItem("salita-hockey-dif", hkDif); } catch(e) {}
+  pintarHk();
+}));
+document.getElementById("h-maquina").addEventListener("click", () => { hkOnline = false; hkEmpezar("maquina"); pintarHk(); });
+document.getElementById("h-online").addEventListener("click", hkJugarOnline);
+document.getElementById("h-otra").addEventListener("click", hkRevancha);
+document.getElementById("h-cancelar").addEventListener("click", () => { hkOnline = false; pintarHk(); });
+dobleToque(document.getElementById("h-salir"), "Salir de la partida", "¿Seguro? Toca otra vez", hkSalirPartida);
+
+function abrirHk(){
+  ir("p-hockey"); hk = null; hkOnline = false; recargarHk();
+  hkCerrar = escuchar("hockey/juego", recargarHk, 4000); empezarPresencia();
+}
+function cerrarHk(){ if (hkCerrar) hkCerrar(); hkCerrar = null; hkCerrarVivo(); hk = null; hkOnline = false; pararPresencia(); }
+document.getElementById("ir-hockey").addEventListener("click", abrirHk);
+document.getElementById("volver-h").addEventListener("click", () => { cerrarHk(); abrirMenu(); });
 
 /* ---------- Nieve ---------- */
 const lienzo = document.getElementById("nieve"), ctx = lienzo.getContext("2d");
