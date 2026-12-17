@@ -3250,10 +3250,11 @@ function hkChoque(d, m){
 }
 /* Racha: cada vez que el disco va de un mazo al otro sin gol, va un poco más rápido (hasta casi el doble) */
 const hkMult = () => 1 + .08 * (hk.racha || 0);
-const HK_FUERTE = 380;
-function hkGolpe(lado, empuje){
-  if (empuje < HK_FUERTE) {
-    /* Solo lo has tocado o lo has dejado rebotar: se corta la racha */
+const HK_CONTROL = 450;
+function hkGolpe(lado){
+  const d0 = hk.disco;
+  if (Math.hypot(d0.vx, d0.vy) < HK_CONTROL) {
+    /* El disco ha quedado lento, como controlado: se corta la racha */
     if ((hk.racha || 0) >= 2) hk.cortada = performance.now() + 1000;
     hk.racha = 0; hk.ultGolpe = lado;
     return;
@@ -3270,7 +3271,7 @@ function hkPaso(dt, ahora){
     const m = hk.m[lado];
     if (m.remoto) {
       /* El mazo del otro llega a saltos: se acerca suave a la última posición recibida */
-      const k = Math.min(1, dt * 18), nx = m.x + (m.rx - m.x) * k, ny = m.y + (m.ry - m.y) * k;
+      const k = Math.min(1, dt * 30), nx = m.x + (m.rx - m.x) * k, ny = m.y + (m.ry - m.y) * k;
       m.vx = m.rvx; m.vy = m.rvy; m.x = nx; m.y = ny;
       continue;
     }
@@ -3296,7 +3297,7 @@ function hkMoverDisco(dt, conMazos){
   /* Mazos (antes que las paredes, para que un mazo no pueda sacar el disco de la mesa) */
   if (conMazos) for (const lado of ["abajo", "arriba"]) {
     const ch = hkChoque(d, hk.m[lado]);
-    if (ch === 2) hkGolpe(lado, hkChoque.empuje);
+    if (ch === 2) hkGolpe(lado);
     if (ch && lado === hk.lado) hk.enviarYa = true;
   }
   /* Paredes */
@@ -3348,6 +3349,11 @@ function hkMoverDisco(dt, conMazos){
     hk.quieto = 0;
   }
   const v = Math.hypot(d.vx, d.vy), tope = HK_VMAX * hkMult();
+  /* Si el disco se queda lento (lo has controlado o se ha frenado), se acaba la racha */
+  if ((hk.racha || 0) > 0 && v < HK_CONTROL) {
+    if (hk.racha >= 2) hk.cortada = performance.now() + 1000;
+    hk.racha = 0; hk.ultGolpe = null;
+  }
   if (v > tope) { d.vx *= tope / v; d.vy *= tope / v; }
   if (!isFinite(d.x) || !isFinite(d.y)) { d.x = HK_W / 2; d.y = HK_H / 2; d.vx = d.vy = 0; }
 }
@@ -3407,42 +3413,81 @@ function hkGoles(ahora){
 }
 
 /* ---------- Red (solo online) ---------- */
+/* Conexión rápida: el SDK de Firebase usa una conexión que se queda abierta (mucho menos retraso que una petición por cada envío).
+   Si no carga, se sigue con las peticiones normales. */
+let hkDB = null, hkDBListo = false, hkOffset = 0, hkOffsetOk = false, hkRTT = 150, hkSDKvivo = null, hkSeq = Date.now();
+const hkUltN = {};
+function hkCargarSDK(){
+  if (hkCargarSDK.p) return hkCargarSDK.p;
+  const cargar = src => new Promise((ok, mal) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
+  hkCargarSDK.p = cargar("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+    .then(() => cargar("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"))
+    .then(() => {
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp({ databaseURL: BASE.replace(/\/salita\/?$/, "") });
+      hkDB = app.database();
+      hkDB.ref(".info/connected").on("value", sn => { hkDBListo = !!sn.val(); if (hkDBListo && hk && hk.modo === "online") hkAbrirVivo(); });
+      hkDB.ref(".info/serverTimeOffset").on("value", sn => { hkOffset = sn.val() || 0; hkOffsetOk = true; });
+    }).catch(() => { hkDB = null; hkDBListo = false; });
+  return hkCargarSDK.p;
+}
+const hkReloj = () => Date.now() + hkOffset;
+
 const hkCola = {};
 function hkEnviar(ruta, datos){
-  /* Un envío a la vez por ruta; si llega otro mientras tanto, se manda solo el último */
-  const e = hkCola[ruta] || (hkCola[ruta] = { ocupado:false, pendiente:null });
-  if (e.ocupado) { e.pendiente = datos; return; }
-  e.ocupado = true;
-  fetch(`${BASE}/${ruta}.json`, { method:"PUT", body: JSON.stringify(datos) }).catch(() => {}).finally(() => {
-    e.ocupado = false;
-    if (e.pendiente) { const p = e.pendiente; e.pendiente = null; hkEnviar(ruta, p); }
-  });
+  if (hkDB && hkDBListo) { try { hkDB.ref("salita/" + ruta).set(datos); return; } catch(e) {} }
+  /* Sin SDK: hasta dos envíos a la vez por ruta; si hay más, se manda solo el último */
+  const e = hkCola[ruta] || (hkCola[ruta] = { enVuelo:0, pendiente:null });
+  if (e.enVuelo >= 2) { e.pendiente = datos; return; }
+  e.enVuelo++;
+  const t0 = performance.now();
+  fetch(`${BASE}/${ruta}.json`, { method:"PUT", body: JSON.stringify(datos), keepalive:true })
+    .then(() => { hkRTT = hkRTT * .8 + (performance.now() - t0) * .2; }).catch(() => {}).finally(() => {
+      e.enVuelo--;
+      if (e.pendiente) { const pd = e.pendiente; e.pendiente = null; hkEnviar(ruta, pd); }
+    });
+}
+/* Cuánto ha tardado en llegar un mensaje (en segundos, entre 0,02 y 0,25) */
+function hkEdad(datos){
+  let ms = datos.t ? hkReloj() - datos.t : NaN;
+  if (!isFinite(ms) || ms < 0 || ms > 1500) ms = hkRTT;
+  return Math.min(.25, Math.max(.02, ms / 1000));
 }
 function hkRecibir(ruta, datos){
   if (!hk || hk.modo !== "online" || !datos) return;
   if (ruta === "/") { ["nestor", "carla", "disco"].forEach(k => { if (datos[k]) hkRecibir("/" + k, datos[k]); }); return; }
   const k = ruta.split("/")[1];
+  /* Lo mismo puede llegar dos veces (o desordenado): se descarta lo viejo */
+  if (datos.n !== undefined) { const cl = k + datos.id + (datos.de || ""); if (datos.n <= (hkUltN[cl] ?? -1)) return; hkUltN[cl] = datos.n; }
   if (k === otro(yo) && datos.id === hk.id) {
-    const m = hk.m[hkOtroLado(hk.lado)];
-    m.rx = datos.x; m.ry = datos.y; m.rvx = datos.vx || 0; m.rvy = datos.vy || 0;
+    const lado = hkOtroLado(hk.lado), m = hk.m[lado], edad = Math.min(.12, hkEdad(datos));
+    /* Se pone donde estará ahora, no donde estaba cuando lo mandó */
+    m.rx = datos.x + (datos.vx || 0) * edad; m.ry = datos.y + (datos.vy || 0) * edad;
+    hkLimitar(m, lado, ["rx", "ry"]);
+    m.rvx = datos.vx || 0; m.rvy = datos.vy || 0; m.rt = performance.now();
   }
   if (k === "disco" && datos.de !== yo && datos.id === hk.id && datos.g === hk.gol && hk.pausa !== Infinity) {
     const d = hk.disco, soyDueno = hkMitad(d.y) === hk.lado, enMiCampo = hkMitad(datos.y) === hk.lado;
     if (soyDueno && !enMiCampo) return;
-    hk.off.x += d.x - datos.x; hk.off.y += d.y - datos.y;
+    const antes = { x:d.x, y:d.y };
     d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy;
     if ((hk.racha || 0) >= 2 && !datos.r) hk.cortada = performance.now() + 1000;
     hk.racha = datos.r || 0; hk.ultGolpe = datos.u || null;
-    if (datos.saque) hk.pausa = Math.max(hk.pausa, performance.now() + 300);
-    else {
-      /* Lo que llega ya tiene un poco de retraso: se adelanta unos 60 ms (sin mazos) */
-      for (let i = 0; i < 12; i++) hkMoverDisco(.005, false);
-      hk.off.x += datos.x - d.x; hk.off.y += datos.y - d.y;
-      if (hkMitad(d.y) === hk.lado && hkMitad(datos.y) !== hk.lado) { d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy; hk.off.x = hk.off.y = 0; }
-    }
+    if (datos.saque) { hk.pausa = Math.max(hk.pausa, performance.now() + 300); hk.off.x = hk.off.y = 0; return; }
+    /* Lo que llega ya es un poco viejo: se adelanta el tiempo que ha tardado (sin mazos) */
+    const pasos = Math.round(hkEdad(datos) / .005);
+    for (let i = 0; i < pasos; i++) hkMoverDisco(.005, false);
+    if (hkMitad(d.y) === hk.lado && !enMiCampo) { d.x = datos.x; d.y = datos.y; d.vx = datos.vx; d.vy = datos.vy; }
+    /* Para que no pegue saltos, el dibujo se acerca suave a la posición buena */
+    hk.off.x += antes.x - d.x; hk.off.y += antes.y - d.y;
+    const o = Math.hypot(hk.off.x, hk.off.y); if (o > 120) { hk.off.x *= 120 / o; hk.off.y *= 120 / o; }
   }
 }
 function hkAbrirVivo(){
+  if (hkDB && hkDBListo && !hkSDKvivo) {
+    const ref = hkDB.ref("salita/hockey/vivo"), f = sn => hkRecibir("/" + sn.key, sn.val());
+    ref.on("child_added", f); ref.on("child_changed", f);
+    hkSDKvivo = () => { ref.off("child_added", f); ref.off("child_changed", f); };
+  }
   if (hkVivo || !("EventSource" in window)) return;
   hkVivo = new EventSource(`${BASE}/hockey/vivo.json`);
   const leerEv = (e, parche) => {
@@ -3455,19 +3500,22 @@ function hkAbrirVivo(){
   hkVivo.addEventListener("put", e => leerEv(e, false));
   hkVivo.addEventListener("patch", e => leerEv(e, true));
 }
-function hkCerrarVivo(){ if (hkVivo) { hkVivo.close(); hkVivo = null; } }
+function hkCerrarVivo(){
+  if (hkVivo) { hkVivo.close(); hkVivo = null; }
+  if (hkSDKvivo) { hkSDKvivo(); hkSDKvivo = null; }
+}
 
 function hkRed(ahora){
   const d = hk.disco, mio = hk.m[hk.lado];
-  if (ahora - hk.ultMazo > 70) {
+  if (ahora - hk.ultMazo > 45) {
     hk.ultMazo = ahora;
-    hkEnviar(`hockey/vivo/${yo}`, { id:hk.id, x:Math.round(mio.x), y:Math.round(mio.y), vx:Math.round(mio.vx), vy:Math.round(mio.vy) });
+    hkEnviar(`hockey/vivo/${yo}`, { id:hk.id, n:++hkSeq, t:hkReloj(), x:Math.round(mio.x), y:Math.round(mio.y), vx:Math.round(mio.vx), vy:Math.round(mio.vy) });
   }
   const dueno = hkMitad(d.y) === hk.lado && hk.pausa !== Infinity;
   const cruza = hk.eraDueno && !dueno;
-  if ((dueno && (hk.enviarYa || ahora - hk.ultDisco > 66)) || cruza) {
+  if ((dueno && (hk.enviarYa || ahora - hk.ultDisco > 45)) || cruza) {
     hk.ultDisco = ahora; hk.enviarYa = false;
-    hkEnviar("hockey/vivo/disco", { id:hk.id, de:yo, g:hk.gol, x:+d.x.toFixed(1), y:+d.y.toFixed(1), vx:Math.round(d.vx), vy:Math.round(d.vy), r:hk.racha || 0, u:hk.ultGolpe || "", saque: hk.pausa > ahora });
+    hkEnviar("hockey/vivo/disco", { id:hk.id, de:yo, n:++hkSeq, t:hkReloj(), g:hk.gol, x:+d.x.toFixed(1), y:+d.y.toFixed(1), vx:Math.round(d.vx), vy:Math.round(d.vy), r:hk.racha || 0, u:hk.ultGolpe || "", saque: hk.pausa > ahora });
   }
   hk.eraDueno = dueno;
 }
@@ -3703,7 +3751,7 @@ document.getElementById("h-cancelar").addEventListener("click", () => { hkOnline
 dobleToque(document.getElementById("h-salir"), "Salir de la partida", "¿Seguro? Toca otra vez", hkSalirPartida);
 
 function abrirHk(){
-  ir("p-hockey"); hk = null; hkOnline = false; recargarHk();
+  ir("p-hockey"); hk = null; hkOnline = false; recargarHk(); hkCargarSDK();
   hkCerrar = escuchar("hockey/juego", recargarHk, 4000); empezarPresencia();
 }
 function cerrarHk(){ if (hkCerrar) hkCerrar(); hkCerrar = null; hkCerrarVivo(); hk = null; hkOnline = false; pararPresencia(); document.getElementById("h-juego").hidden = true; hkPantallaCompleta(false); }
