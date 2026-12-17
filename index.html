@@ -291,6 +291,27 @@ body.hk-jugando #nieve{display:none}
 #h-lienzo{display:block;border-radius:14px;background:#05070d;
   touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 
+/* Dibuja y adivina */
+.di-marcador{display:flex;gap:16px;font-weight:800;font-size:1rem;background:rgba(246,238,221,.08);padding:6px 16px;border-radius:99px}
+.di-marcador b{color:var(--oro);font-size:1.2rem}
+.di-reloj{font-family:var(--display);font-size:1.6rem;color:var(--oro);font-variant-numeric:tabular-nums}
+.di-reloj.poco{color:#ff6b6b}
+.di-palabra{font-size:1.1rem;font-weight:700}
+.di-palabra b{font-family:var(--display);font-size:1.7rem;color:var(--oro);letter-spacing:.02em}
+.di-lienzo{width:min(100%,420px);aspect-ratio:1;height:auto;background:#fffdf7;border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+#di-lienzo{cursor:crosshair}
+.di-colores{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:420px}
+.di-color{width:34px;height:34px;border-radius:50%;border:3px solid rgba(246,238,221,.35);background:var(--c);padding:0}
+.di-color.on{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px var(--oro)}
+.di-pista{font-family:ui-monospace,Menlo,monospace;font-size:1.5rem;font-weight:800;letter-spacing:.25em;white-space:pre-wrap;text-align:center}
+.di-fallos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px}
+.di-fallos span{padding:3px 10px;border-radius:99px;background:rgba(200,16,46,.35);font-size:.85rem;text-decoration:line-through}
+.di-fallos span.casi{background:rgba(255,190,11,.35);text-decoration:none}
+.di-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px}
+.di-carta{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(246,238,221,.08);border:1px solid rgba(246,238,221,.18);border-radius:14px;padding:8px;font-size:.85rem;text-align:center}
+.di-carta b{font-family:var(--display);font-size:1.15rem;color:var(--oro)}
+.di-mini{width:100%;aspect-ratio:1;height:auto;background:#fffdf7;border-radius:10px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -353,6 +374,10 @@ body.hk-jugando #nieve{display:none}
     <button class="tarjeta-juego" id="ir-hockey">
       <span class="ico">🏒</span>
       <span><strong>Hockey de aire</strong><span>Mesa de neón: mueve tu mazo con el dedo y mete el disco. Contra la máquina u online.</span></span>
+    </button>
+    <button class="tarjeta-juego" id="ir-dibujo">
+      <span class="ico">🎨</span>
+      <span><strong>Dibuja y adivina</strong><span>Cada uno dibuja su palabra secreta a la vez y luego adivina la del otro. 5 rondas.</span></span>
     </button>
     <button class="enlace" id="cambiar">No soy <span id="yo-nombre"></span>, cambiar jugador</button>
   </section>
@@ -739,6 +764,65 @@ body.hk-jugando #nieve{display:none}
       <div class="h-girar" id="h-girar" hidden><span>📱↻</span>Gira el móvil para jugar</div>
     </div>
     <div class="error" id="h-error"></div>
+  </section>
+
+  <!-- 13. Dibuja y adivina -->
+  <section class="pantalla" id="p-dibujo">
+    <div class="barra">
+      <button class="volver" id="volver-di">← Juegos</button>
+      <div class="presencia"><span class="punto"></span><span class="presencia-txt"></span></div>
+    </div>
+    <h2>Dibuja y adivina</h2>
+    <div class="regla" id="di-vic"></div>
+    <div class="di-marcador" id="di-marcador" hidden></div>
+    <div class="estado" id="di-estado" role="status" aria-live="polite"></div>
+    <div class="di-reloj" id="di-reloj" hidden></div>
+    <div id="di-inicio" class="zona" hidden>
+      <p class="sub">Cada uno recibe una palabra secreta y la dibuja a la vez que el otro. Después, cada uno ve el dibujo del otro e intenta adivinar su palabra. Cuanto antes aciertes, más puntos, y si te adivinan tu dibujo, también sumas. Son 5 rondas.</p>
+      <button class="boton" id="di-empezar">Empezar partida</button>
+    </div>
+    <div id="di-espera" class="zona" hidden>
+      <p class="sub" id="di-espera-txt"></p>
+      <button class="boton" id="di-listo">¡Estoy listo!</button>
+    </div>
+    <div id="di-dibujar" class="zona" hidden>
+      <div class="di-palabra">Dibuja: <b id="di-mipalabra"></b></div>
+      <div class="regla">Sin letras ni números 😉</div>
+      <canvas class="di-lienzo" id="di-lienzo" width="800" height="800" aria-label="Lienzo para dibujar"></canvas>
+      <div class="di-colores" id="di-colores"></div>
+      <div class="chips">
+        <button class="chip" data-digrosor="0">Fino</button>
+        <button class="chip" data-digrosor="1">Medio</button>
+        <button class="chip" data-digrosor="2">Gordo</button>
+        <button class="chip" id="di-goma">🧽 Goma</button>
+      </div>
+      <div class="chips">
+        <button class="chip" id="di-deshacer">↩ Deshacer</button>
+        <button class="chip" id="di-borrar">🗑️ Borrar todo</button>
+      </div>
+      <button class="boton" id="di-terminar">¡Ya he terminado!</button>
+    </div>
+    <div id="di-adivinar" class="zona" hidden>
+      <div class="di-palabra" id="di-titver"></div>
+      <canvas class="di-lienzo" id="di-ver" width="800" height="800" aria-label="Dibujo del otro"></canvas>
+      <button class="chip" id="di-repetir">▶ Ver cómo lo dibujó</button>
+      <div class="di-pista" id="di-pista"></div>
+      <div id="di-zona-intento" class="zona">
+        <div class="anadir"><input id="di-intento" maxlength="40" placeholder="¿Qué es?" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button class="boton" id="di-probar">Probar</button></div>
+        <div class="di-fallos" id="di-fallos"></div>
+        <button class="boton sec" id="di-rendirse">Me rindo</button>
+      </div>
+    </div>
+    <div id="di-resultado" class="zona" hidden>
+      <div class="di-dos">
+        <div class="di-carta"><canvas class="di-mini" id="di-res-nestor" width="400" height="400"></canvas><div id="di-txt-nestor"></div></div>
+        <div class="di-carta"><canvas class="di-mini" id="di-res-carla" width="400" height="400"></canvas><div id="di-txt-carla"></div></div>
+      </div>
+      <button class="boton" id="di-siguiente">Siguiente ronda</button>
+      <button class="boton" id="di-otra" hidden>Otra partida</button>
+    </div>
+    <button class="boton sec" id="di-reset" hidden>Empezar de nuevo</button>
+    <div class="error" id="di-error"></div>
   </section>
 
 </main>
@@ -3782,6 +3866,363 @@ function abrirHk(){
 function cerrarHk(){ if (hkCerrar) hkCerrar(); hkCerrar = null; hkCerrarVivo(); hk = null; hkOnline = false; pararPresencia(); document.getElementById("h-juego").hidden = true; hkPantallaCompleta(false); }
 document.getElementById("ir-hockey").addEventListener("click", abrirHk);
 document.getElementById("volver-h").addEventListener("click", () => { cerrarHk(); abrirMenu(); });
+
+/* =====================================================================
+   DIBUJA Y ADIVINA
+   Cada ronda: los dos dibujan a la vez su palabra secreta; después cada uno adivina la del otro.
+   Firebase: dibujo/juego (estado), dibujo/trazos/<id>/r<ronda>/<jugador> (los dibujos), dibujo/usadas, dibujo/historial.
+   Las palabras de cada ronda las elige el móvil de Néstor, para que no las elijan los dos a la vez.
+   ===================================================================== */
+const DIB_RONDAS = 5, DIB_T_DIBUJO = 75, DIB_T_ADIVINAR = 60;
+const DIB_PALABRAS = [
+  "regalo","reno","muñeco de nieve","estrella","calcetín","campana","vela","trineo","Papá Noel","galleta","bastón de caramelo","corona","chimenea","ángel","árbol de Navidad","bola de Navidad",
+  "casa","perro","gato","sol","luna","coche","avión","barco","bicicleta","moto","tren","cohete","ovni","helicóptero","semáforo","puente","faro","castillo",
+  "pizza","hamburguesa","helado","plátano","manzana","sandía","piña","fresa","tarta","café","huevo frito","palomitas","perrito caliente","churros","sushi","taco","piruleta","caramelo","queso","zanahoria","uvas",
+  "pez","tiburón","pulpo","ballena","mariposa","araña","abeja","caracol","serpiente","jirafa","elefante","león","pingüino","conejo","tortuga","rana","cocodrilo","búho","mono","oveja","vaca","cerdo","gallina","pato","caballo","dinosaurio",
+  "flor","cactus","palmera","volcán","montaña","playa","isla","nube","arcoíris","rayo","tormenta","fuego","gota",
+  "paraguas","gafas","sombrero","zapato","camiseta","calcetines","bufanda","reloj","teléfono","televisión","ordenador","guitarra","piano","tambor","micrófono","cámara","libro","lápiz","tijeras","llave","puerta","ventana","cama","silla","sofá","lámpara","bombilla","mando","consola","auriculares","maleta","mochila","globo","cometa","escalera","martillo","cepillo de dientes",
+  "fantasma","robot","dragón","sirena","unicornio","pirata","tesoro","mapa","ancla","espada","sable láser","bruja","calabaza","esqueleto","extraterrestre",
+  "balón","portería","canasta","raqueta","medalla","trofeo","patinete","monopatín",
+  "corazón","beso","anillo","carta","peluche","pijama","manta","rosa","pastel de cumpleaños"
+];
+const DIB_COLORES = ["#1b120c","#e5383b","#2f9e5b","#3a86ff","#ffbe0b","#8b5a2b","#ff8c1a","#8e44ad","#ff6fb5","#8a9499"];
+const DIB_GROSOR = [8, 18, 38], DIB_FONDO = "#fffdf7";
+let dibJ = null, dibHist = {}, dibCerrar = null, dibTic = null;
+let dibColor = 0, dibGrosor = 1, dibGoma = false, dibTrazos = [], dibActual = null, dibCambiado = false, dibUltSubida = 0;
+let dibClaveRonda = "", dibEnviando = false, dibEmpezando = "", dibTransicion = "", dibFallos = [], dibCacheT = {}, dibAnim = null;
+
+const dibCv = document.getElementById("di-lienzo"), dibCtx = dibCv.getContext("2d");
+const dibNorm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(el|la|los|las|un|una|unos|unas) /, "");
+function dibDistancia(a, b){
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const dibPal = (j, q) => j.pal && j.pal[q] ? destapar(j.pal[q]) : "";
+
+/* ---------- Trazos ---------- */
+const dibTexto = t => `${t.c}|${t.s}|${t.p.map(Math.round).join(",")}`;
+function dibLeerTrazo(s){
+  const [c, g, p] = String(s).split("|");
+  return { c: +c, s: +g, p: (p || "").split(",").map(Number).filter(n => isFinite(n)) };
+}
+function dibPintarTrazo(ctx, t, maxPuntos){
+  const n = Math.min(t.p.length / 2, maxPuntos === undefined ? Infinity : maxPuntos);
+  if (n < 1) return;
+  ctx.strokeStyle = t.c < 0 ? DIB_FONDO : DIB_COLORES[t.c] || "#000";
+  ctx.lineWidth = t.s; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(t.p[0], t.p[1]);
+  if (n === 1) ctx.lineTo(t.p[0] + .1, t.p[1]);
+  for (let i = 1; i < n; i++) ctx.lineTo(t.p[2 * i], t.p[2 * i + 1]);
+  ctx.stroke();
+}
+/* Pinta un dibujo entero (o hasta cierto número de puntos, para la repetición) */
+function dibPintarTodo(cv, trazos, limite){
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = DIB_FONDO; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(cv.width / 1000, 0, 0, cv.height / 1000, 0, 0);
+  let queda = limite === undefined ? Infinity : limite;
+  for (const t of trazos) { if (queda <= 0) break; dibPintarTrazo(ctx, t, queda); queda -= t.p.length / 2; }
+}
+function dibRepetir(cv, trazos){
+  if (dibAnim) cancelAnimationFrame(dibAnim);
+  const total = trazos.reduce((a, t) => a + t.p.length / 2, 0), dura = Math.min(5000, 1200 + total * 6), t0 = performance.now();
+  const paso = t => {
+    const f = Math.min(1, (t - t0) / dura);
+    dibPintarTodo(cv, trazos, Math.ceil(total * f));
+    dibAnim = f < 1 ? requestAnimationFrame(paso) : null;
+  };
+  dibAnim = requestAnimationFrame(paso);
+}
+
+/* ---------- Lienzo para dibujar ---------- */
+function dibPunto(e){
+  const r = dibCv.getBoundingClientRect();
+  return [Math.max(0, Math.min(1000, (e.clientX - r.left) / r.width * 1000)), Math.max(0, Math.min(1000, (e.clientY - r.top) / r.height * 1000))];
+}
+const dibPuedoDibujar = () => dibJ && dibJ.fase === "dibujar" && !((dibJ.hecho || {})[yo]);
+dibCv.addEventListener("pointerdown", e => {
+  if (!dibPuedoDibujar()) return;
+  e.preventDefault();
+  try { dibCv.setPointerCapture(e.pointerId); } catch(err) {}
+  const [x, y] = dibPunto(e);
+  dibActual = { c: dibGoma ? -1 : dibColor, s: DIB_GROSOR[dibGrosor] * (dibGoma ? 1.6 : 1), p:[x, y] };
+  const ctx = dibCtx; ctx.setTransform(dibCv.width / 1000, 0, 0, dibCv.height / 1000, 0, 0);
+  dibPintarTrazo(ctx, dibActual);
+});
+dibCv.addEventListener("pointermove", e => {
+  if (!dibActual) return;
+  e.preventDefault();
+  const [x, y] = dibPunto(e), p = dibActual.p, lx = p[p.length - 2], ly = p[p.length - 1];
+  if (Math.hypot(x - lx, y - ly) < 4) return;
+  p.push(x, y);
+  const ctx = dibCtx; ctx.setTransform(dibCv.width / 1000, 0, 0, dibCv.height / 1000, 0, 0);
+  ctx.strokeStyle = dibActual.c < 0 ? DIB_FONDO : DIB_COLORES[dibActual.c]; ctx.lineWidth = dibActual.s; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
+});
+function dibSoltar(){
+  if (!dibActual) return;
+  dibTrazos.push(dibActual); dibActual = null; dibCambiado = true; dibGuardarLocal();
+}
+dibCv.addEventListener("pointerup", dibSoltar);
+dibCv.addEventListener("pointercancel", dibSoltar);
+function dibGuardarLocal(){ try { localStorage.setItem("salita-dibujo-" + dibClaveRonda, JSON.stringify(dibTrazos.map(dibTexto))); } catch(e) {} }
+function dibCargarLocal(){ try { return JSON.parse(localStorage.getItem("salita-dibujo-" + dibClaveRonda) || "[]").map(dibLeerTrazo); } catch(e) { return []; } }
+async function dibSubir(){
+  if (!dibJ) return;
+  dibCambiado = false; dibUltSubida = Date.now();
+  await escribir(`dibujo/trazos/${dibJ.id}/r${dibJ.ronda}/${yo}`, dibTrazos.map(dibTexto));
+}
+
+document.getElementById("di-colores").innerHTML = DIB_COLORES.map((c, i) => `<button class="di-color" data-dicolor="${i}" style="--c:${c}" aria-label="Color ${i + 1}"></button>`).join("");
+function dibPintarHerramientas(){
+  document.querySelectorAll("[data-dicolor]").forEach(b => b.classList.toggle("on", !dibGoma && +b.dataset.dicolor === dibColor));
+  document.querySelectorAll("[data-digrosor]").forEach(b => b.classList.toggle("on", +b.dataset.digrosor === dibGrosor));
+  document.getElementById("di-goma").classList.toggle("on", dibGoma);
+}
+document.getElementById("di-colores").addEventListener("click", e => { const b = e.target.closest("[data-dicolor]"); if (b) { dibColor = +b.dataset.dicolor; dibGoma = false; dibPintarHerramientas(); } });
+document.querySelectorAll("[data-digrosor]").forEach(b => b.addEventListener("click", () => { dibGrosor = +b.dataset.digrosor; dibPintarHerramientas(); }));
+document.getElementById("di-goma").addEventListener("click", () => { dibGoma = !dibGoma; dibPintarHerramientas(); });
+document.getElementById("di-deshacer").addEventListener("click", () => { if (!dibPuedoDibujar()) return; dibTrazos.pop(); dibCambiado = true; dibGuardarLocal(); dibPintarTodo(dibCv, dibTrazos); });
+dobleToque(document.getElementById("di-borrar"), "🗑️ Borrar todo", "¿Seguro? Toca otra vez", () => { if (!dibPuedoDibujar()) return; dibTrazos = []; dibCambiado = true; dibGuardarLocal(); dibPintarTodo(dibCv, dibTrazos); });
+dibPintarHerramientas();
+
+/* ---------- Estado de la partida ---------- */
+async function recargarDib(){
+  try {
+    const t = (await leer("dibujo/juego")) || null;
+    dibHist = (await leer("dibujo/historial")) || {};
+    dibJ = t && t.id ? t : null;
+    verError("di-error", false); pintarDib();
+  } catch(e) { verError("di-error", true); }
+}
+function dibPuntosRonda(j){
+  const res = j.res || {}, p = { nestor:0, carla:0 };
+  for (const q of ["nestor", "carla"]) { const r = res[q]; if (r && r.ok) { p[q] += Math.max(3, 10 - Math.floor((r.s || 0) / 6)); p[otro(q)] += 5; } }
+  return p;
+}
+function dibTotales(j){
+  const t = { nestor:0, carla:0 };
+  Object.values(j.rondas || {}).forEach(r => { t.nestor += r.nestor || 0; t.carla += r.carla || 0; });
+  return t;
+}
+async function dibTrazosDe(q, r){
+  const k = `${dibJ.id}-${r}-${q}`;
+  if (q === yo && dibClaveRonda === `${dibJ.id}-${r}` && dibTrazos.length) return dibTrazos;
+  if (dibCacheT[k]) return dibCacheT[k];
+  const lista = (await leer(`dibujo/trazos/${dibJ.id}/r${r}/${q}`)) || [];
+  return (dibCacheT[k] = Object.values(lista).map(dibLeerTrazo));
+}
+
+function pintarDib(){
+  const v = contarVictorias(dibHist);
+  document.getElementById("di-vic").textContent = `Partidas ganadas: Néstor ${v.nestor} · Carla ${v.carla}`;
+  const est = document.getElementById("di-estado"); est.className = "estado"; est.textContent = "";
+  const zonas = ["di-inicio", "di-espera", "di-dibujar", "di-adivinar", "di-resultado"];
+  const ver = z => zonas.forEach(x => document.getElementById(x).hidden = x !== z);
+  const marc = document.getElementById("di-marcador");
+  document.getElementById("di-reset").hidden = !dibJ || dibJ.fase === "fin";
+  if (!dibJ) { ver("di-inicio"); marc.hidden = true; document.getElementById("di-reloj").hidden = true; return; }
+
+  const j = dibJ, el = otro(yo), nomEl = JUG[el].nombre, r = j.ronda || 1, tot = dibTotales(j);
+  marc.hidden = false;
+  marc.innerHTML = `<span>Ronda <b>${Math.min(r, DIB_RONDAS)}</b>/${DIB_RONDAS}</span><span>⭐ <b>${tot.nestor}</b></span><span>🎄 <b>${tot.carla}</b></span>`;
+  const clave = `${j.id}-${r}`;
+
+  if (j.fase === "espera") {
+    ver("di-espera");
+    const listos = j.listos || {}, k = `${j.id}-inicio`, yoListo = listos[yo] === k, elListo = listos[el] === k;
+    document.getElementById("di-espera-txt").textContent = "Cuando los dos estén listos, a cada uno le sale su palabra y empieza el tiempo para dibujar.";
+    const b = document.getElementById("di-listo"); b.disabled = yoListo; b.textContent = listoTxt(yoListo); b.dataset.clave = k;
+    est.textContent = yoListo ? (elListo ? "¡Vamos!" : `Esperando a ${nomEl}…`) : (elListo ? yaListoTxt(el) : "¿Preparado?");
+    if (yoListo && elListo) dibEmpezarRonda(1);
+    return;
+  }
+
+  if (j.fase === "dibujar") {
+    ver("di-dibujar");
+    if (dibClaveRonda !== clave) {
+      /* Ronda nueva: lienzo limpio (o lo que tuviera guardado este móvil si se recargó la página) */
+      dibClaveRonda = clave; dibTrazos = dibCargarLocal(); dibCambiado = dibTrazos.length > 0; dibFallos = []; dibGoma = false; dibPintarHerramientas();
+      dibPintarTodo(dibCv, dibTrazos);
+    }
+    document.getElementById("di-mipalabra").textContent = dibPal(j, yo).toUpperCase();
+    const hecho = j.hecho || {}, yoHecho = !!hecho[yo], elHecho = !!hecho[el];
+    document.getElementById("di-terminar").disabled = yoHecho;
+    document.getElementById("di-terminar").textContent = yoHecho ? "¡Enviado! ✓" : "¡Ya he terminado!";
+    est.textContent = yoHecho ? (elHecho ? "¡Listos los dos!" : `Esperando a que ${nomEl} termine su dibujo…`) : (elHecho ? `${nomEl} ya ha terminado su dibujo` : `${nomEl} también está dibujando…`);
+    if (!yoHecho) est.classList.add("mio");
+    if (yoHecho && elHecho) dibPasarAAdivinar();
+    return;
+  }
+
+  if (j.fase === "adivinar") {
+    ver("di-adivinar");
+    const res = j.res || {}, mio = res[yo], suyo = res[el], palabra = dibPal(j, el);
+    document.getElementById("di-titver").textContent = `Dibujo de ${nomEl} ${JUG[el].ficha}`;
+    const cv = document.getElementById("di-ver");
+    if (cv.dataset.clave !== clave) {
+      cv.dataset.clave = clave; dibPintarTodo(cv, []);
+      dibTrazosDe(el, r).then(t => { if (cv.dataset.clave === clave) dibRepetir(cv, t); }).catch(() => verError("di-error", true));
+      document.getElementById("di-intento").value = "";
+    }
+    /* Pista: huecos por letra; a mitad de tiempo se ve la primera letra de cada palabra */
+    const mitad = Date.now() > (j.finAdi || 0) - DIB_T_ADIVINAR * 500;
+    document.getElementById("di-pista").textContent = mio && mio.ok ? palabra.toUpperCase()
+      : palabra.split(" ").map(w => [...w].map((ch, i) => mitad && i === 0 ? ch.toUpperCase() : "_").join("")).join("   ");
+    document.getElementById("di-zona-intento").hidden = !!mio;
+    document.getElementById("di-fallos").innerHTML = dibFallos.map(f => `<span class="${f.casi ? "casi" : ""}">${escHTML(f.t)}${f.casi ? " — ¡casi!" : ""}</span>`).join("");
+    const estEl = !suyo ? `${nomEl} sigue adivinando tu dibujo…` : suyo.ok ? `${nomEl} ha adivinado tu dibujo ✓` : `${nomEl} se ha rendido con tu dibujo`;
+    if (!mio) { est.textContent = "¿Qué ha dibujado?"; est.classList.add("mio"); }
+    else est.textContent = (mio.ok ? `¡Acertaste en ${mio.s} s! ` : "Te has rendido. ") + estEl;
+    if (mio && suyo) dibCerrarRonda();
+    return;
+  }
+
+  if (j.fase === "resultado" || j.fase === "fin") {
+    ver("di-resultado");
+    const datos = (j.rondas || {})["r" + r] || {}, pts = { nestor: datos.nestor || 0, carla: datos.carla || 0 }, res = j.res || {};
+    for (const q of ["nestor", "carla"]) {
+      const cv = document.getElementById("di-res-" + q), k2 = `${clave}-${q}`;
+      if (cv.dataset.clave !== k2) { cv.dataset.clave = k2; dibPintarTodo(cv, []); dibTrazosDe(q, r).then(t => { if (cv.dataset.clave === k2) dibPintarTodo(cv, t); }).catch(() => {}); }
+      const adivina = otro(q), ra = res[adivina], quien = q === yo ? "Tu dibujo" : `Dibujo de ${JUG[q].nombre}`, quienAd = adivina === yo ? "Lo adivinaste" : `${JUG[adivina].nombre} lo adivinó`;
+      document.getElementById("di-txt-" + q).innerHTML = `${quien}<br><b>${escHTML(dibPal(j, q).toUpperCase())}</b><br>` +
+        (ra && ra.ok ? `${quienAd} en ${ra.s} s` : `${adivina === yo ? "No lo adivinaste" : `${JUG[adivina].nombre} no lo adivinó`}`) + `<br>${JUG[q].ficha} +${pts[q]} puntos esta ronda`;
+    }
+    const fin = j.fase === "fin" || r >= DIB_RONDAS && j.fase === "fin";
+    document.getElementById("di-otra").hidden = j.fase !== "fin";
+    const sig = document.getElementById("di-siguiente");
+    sig.hidden = j.fase === "fin";
+    if (j.fase === "fin") {
+      const g = tot.nestor > tot.carla ? "nestor" : tot.carla > tot.nestor ? "carla" : "empate";
+      escribir(`dibujo/historial/${j.id}`, g).catch(() => {});
+      if (g === "empate") est.textContent = `¡Empate a ${tot.nestor} puntos!`;
+      else if (g === yo) { est.textContent = `¡Has ganado ${tot[yo]} a ${tot[el]}! 🎉`; est.classList.add("mio"); }
+      else est.textContent = `Gana ${JUG[g].nombre} ${tot[g]} a ${tot[otro(g)]} ${JUG[g].ficha}`;
+      return;
+    }
+    const listos = j.listos || {}, k = `${j.id}-s${r}`, yoListo = listos[yo] === k, elListo = listos[el] === k;
+    sig.dataset.clave = k; sig.disabled = yoListo;
+    sig.textContent = yoListo ? "Esperando…" : r >= DIB_RONDAS ? "Ver resultado final" : "Siguiente ronda";
+    est.textContent = `Ronda ${r}: ${JUG[yo].ficha} +${pts[yo]} · ${JUG[el].ficha} +${pts[el]}` + (yoListo && !elListo ? ` · Esperando a ${nomEl}…` : elListo && !yoListo ? ` · ${yaListoTxt(el)}` : "");
+    if (yoListo && elListo) {
+      if (r >= DIB_RONDAS) parchear("dibujo/juego", { fase:"fin" }).then(recargarDib).catch(() => {});
+      else dibEmpezarRonda(r + 1);
+    }
+  }
+}
+
+/* ---------- Cambios de fase ---------- */
+async function dibEmpezarRonda(r){
+  /* Las palabras las elige solo el móvil de Néstor (los dos están presentes, porque han pulsado "listo") */
+  if (yo !== "nestor" || !dibJ) return;
+  const clave = `${dibJ.id}-${r}`;
+  if (dibEmpezando === clave) return;
+  dibEmpezando = clave;
+  try {
+    const usadas = (await leer("dibujo/usadas")) || {};
+    let libres = DIB_PALABRAS.map((_, i) => i).filter(i => !usadas["p" + i]);
+    if (libres.length < 2) { await escribir("dibujo/usadas", null); libres = DIB_PALABRAS.map((_, i) => i); }
+    const [a, b] = barajar(libres);
+    await parchear("dibujo/usadas", { ["p" + a]: true, ["p" + b]: true });
+    await parchear("dibujo/juego", { ronda:r, fase:"dibujar", pal:{ nestor: tapar(DIB_PALABRAS[a]), carla: tapar(DIB_PALABRAS[b]) },
+      finDib: Date.now() + DIB_T_DIBUJO * 1000, finAdi:null, hecho:null, res:null });
+  } catch(e) { dibEmpezando = ""; verError("di-error", true); }
+  recargarDib();
+}
+async function dibTerminar(){
+  if (!dibJ || dibJ.fase !== "dibujar" || dibEnviando || (dibJ.hecho || {})[yo]) return;
+  dibEnviando = true; dibSoltar();
+  try { await dibSubir(); await escribir(`dibujo/juego/hecho/${yo}`, true); dibJ.hecho = { ...(dibJ.hecho || {}), [yo]: true }; }
+  catch(e) { verError("di-error", true); }
+  dibEnviando = false; recargarDib();
+}
+document.getElementById("di-terminar").addEventListener("click", dibTerminar);
+function dibPasarAAdivinar(){
+  const k = `${dibJ.id}-${dibJ.ronda}-a`;
+  if (dibTransicion === k) return; dibTransicion = k;
+  parchear("dibujo/juego", { fase:"adivinar", finAdi: Date.now() + DIB_T_ADIVINAR * 1000 }).then(recargarDib).catch(() => { dibTransicion = ""; });
+}
+function dibCerrarRonda(){
+  const j = dibJ, k = `${j.id}-${j.ronda}-c`;
+  if (dibTransicion === k) return; dibTransicion = k;
+  const p = dibPuntosRonda(j);
+  parchear("dibujo/juego", { fase:"resultado", [`rondas/r${j.ronda}`]: p }).then(recargarDib).catch(() => { dibTransicion = ""; });
+}
+async function dibResponder(ok){
+  if (!dibJ || dibJ.fase !== "adivinar" || (dibJ.res || {})[yo]) return;
+  const s = Math.max(0, Math.round((Date.now() - ((dibJ.finAdi || Date.now()) - DIB_T_ADIVINAR * 1000)) / 1000));
+  const r = ok ? { ok:true, s } : { ok:false };
+  dibJ.res = { ...(dibJ.res || {}), [yo]: r }; pintarDib();
+  try { await escribir(`dibujo/juego/res/${yo}`, r); } catch(e) { verError("di-error", true); }
+  recargarDib();
+}
+function dibProbar(){
+  const inp = document.getElementById("di-intento"), t = inp.value.trim();
+  if (!t || !dibJ || dibJ.fase !== "adivinar") return;
+  inp.value = "";
+  const a = dibNorm(t), b = dibNorm(dibPal(dibJ, otro(yo)));
+  if (a === b) { dibResponder(true); return; }
+  const casi = b.length >= 4 && dibDistancia(a, b) <= 1;
+  dibFallos.unshift({ t, casi }); dibFallos = dibFallos.slice(0, 12);
+  pintarDib(); inp.focus();
+}
+document.getElementById("di-probar").addEventListener("click", dibProbar);
+document.getElementById("di-intento").addEventListener("keydown", e => { if (e.key === "Enter") dibProbar(); });
+dobleToque(document.getElementById("di-rendirse"), "Me rindo", "¿Seguro? Toca otra vez", () => dibResponder(false));
+document.getElementById("di-repetir").addEventListener("click", () => { if (dibJ) dibTrazosDe(otro(yo), dibJ.ronda).then(t => dibRepetir(document.getElementById("di-ver"), t)).catch(() => {}); });
+
+/* Reloj y tiempos: cada medio segundo se mira si se ha acabado el tiempo */
+function dibReloj(){
+  const j = dibJ, rel = document.getElementById("di-reloj");
+  if (!j || (j.fase !== "dibujar" && j.fase !== "adivinar")) { rel.hidden = true; return; }
+  const ahora = Date.now(), fin = j.fase === "dibujar" ? j.finDib : j.finAdi;
+  if (!fin) { rel.hidden = true; return; }
+  const quedan = Math.max(0, Math.ceil((fin - ahora) / 1000));
+  rel.hidden = false; rel.textContent = `⏱ ${quedan} s`; rel.classList.toggle("poco", quedan <= 10);
+  if (j.fase === "dibujar") {
+    if (dibCambiado && !((j.hecho || {})[yo]) && ahora - dibUltSubida > 4000) dibSubir().catch(() => {});
+    if (ahora > fin && !((j.hecho || {})[yo])) dibTerminar();
+    if (ahora > fin + 5000) dibPasarAAdivinar();
+  } else {
+    if (ahora > fin && !((j.res || {})[yo])) dibResponder(false);
+    if (ahora > fin + 5000) dibCerrarRonda();
+    /* Para que la pista de la primera letra salga a mitad de tiempo */
+    if (Math.abs(ahora - (fin - DIB_T_ADIVINAR * 500)) < 600) pintarDib();
+  }
+}
+
+async function dibNueva(){
+  try {
+    await escribir("dibujo/trazos", null);
+    await escribir("dibujo/juego", { id:"d" + Date.now(), ronda:1, fase:"espera" });
+  } catch(e) { verError("di-error", true); }
+  dibClaveRonda = ""; dibTrazos = []; dibCacheT = {}; recargarDib();
+}
+document.getElementById("di-empezar").addEventListener("click", dibNueva);
+document.getElementById("di-otra").addEventListener("click", dibNueva);
+dobleToque(document.getElementById("di-reset"), "Empezar de nuevo", "¿Seguro? Se pierde esta partida", dibNueva);
+document.getElementById("di-listo").addEventListener("click", e => { const k = e.currentTarget.dataset.clave; if (k) escribir(`dibujo/juego/listos/${yo}`, k).then(recargarDib).catch(() => verError("di-error", true)); });
+document.getElementById("di-siguiente").addEventListener("click", e => { const k = e.currentTarget.dataset.clave; if (k) escribir(`dibujo/juego/listos/${yo}`, k).then(recargarDib).catch(() => verError("di-error", true)); });
+
+function abrirDib(){
+  ir("p-dibujo"); dibJ = null; recargarDib();
+  dibCerrar = escuchar("dibujo/juego", recargarDib, 4000);
+  dibTic = setInterval(dibReloj, 500);
+  empezarPresencia();
+}
+function cerrarDib(){
+  if (dibCerrar) dibCerrar(); dibCerrar = null;
+  clearInterval(dibTic); dibTic = null;
+  if (dibAnim) cancelAnimationFrame(dibAnim); dibAnim = null;
+  if (dibJ && dibJ.fase === "dibujar" && dibCambiado) dibSubir().catch(() => {});
+  pararPresencia();
+}
+document.getElementById("ir-dibujo").addEventListener("click", abrirDib);
+document.getElementById("volver-di").addEventListener("click", () => { cerrarDib(); abrirMenu(); });
 
 /* ---------- Nieve ---------- */
 const lienzo = document.getElementById("nieve"), ctx = lienzo.getContext("2d");
